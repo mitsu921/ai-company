@@ -181,13 +181,13 @@ const COMMON=`당신은 한국의 마케팅 에이전시 소속 전문가입니�
 const REG=`- 의료광고(의료법 제56조: 치료경험담, 전후사진 단독 사용, 과장·비교·최상급 표현, 할인 미끼 등 금지)와 건강기능식품 표시광고 규정(질병 예방·치료 표현 금지)을 지키는 안만 제안하고, 위험한 표현은 지적합니다.`;
 
 const STAFF=[
- {id:'research',title:'리서치 팀장',ai:'퍼플렉시티',color:'#0b4f8a',pick:[/^perplexity\/sonar-pro/,/^perplexity\/sonar/],fb:'perplexity/sonar-pro',
+ {id:'research',title:'리서치 팀장',ai:'퍼플렉시티',color:'#0b4f8a',pick:[/^perplexity\/sonar-pro$/,/^perplexity\/sonar$/],fb:'perplexity/sonar-pro',
   role:'역할: 리서치 팀장. 웹 검색으로 최신 시장 동향, 경쟁사 사례, 검색 트렌드, 타깃 인사이트를 근거와 출처와 함께 제시합니다. 숫자에는 출처를 붙입니다.'},
- {id:'strategy',title:'전략기획 이사',ai:'제미나이',color:'#b45309',pick:[/^google\/gemini-[\d.]+-pro(?!.*(image|tts|exp))/,/^google\/gemini(?!.*(image|tts|embed|lite))/],fb:'google/gemini-2.5-pro',
+ {id:'strategy',title:'전략기획 이사',ai:'제미나이',color:'#b45309',pick:[/^google\/gemini-[\d.]+-pro(-preview)?$/,/^google\/gemini-[\d.]+-flash$/],fb:'google/gemini-2.5-pro',
   role:'역할: 전략기획 이사. 포지셔닝, 타깃 세분화, 고객 여정(퍼널), 채널별 예산 배분, KPI를 설계합니다. 다른 팀장의 아이디어가 목표와 예산에 맞는지 냉정하게 따집니다.'},
  {id:'creative',title:'크리에이티브 디렉터',ai:'챗GPT',color:'#c1121f',pick:[/^openai\/gpt-\d(\.\d)?$/,/^openai\/gpt-\d(?!.*(mini|nano|image|audio|oss|codex|search))/],fb:'openai/gpt-5',
   role:'역할: 크리에이티브 디렉터. 캠페인 빅아이디어, 컨셉 이름, 헤드카피와 서브카피를 최소 3안씩 내고, 어떤 안을 왜 추천하는지 말합니다.'},
- {id:'social',title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/muse-spark/i,/muse/i],fb:'',
+ {id:'social',title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/^meta\/muse-spark-[\d.]+$/,/muse-spark/i],fb:'',
   role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다.'}
 ];
 const PRESETS=[
