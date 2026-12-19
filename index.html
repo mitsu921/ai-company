@@ -32,13 +32,29 @@ header .in{max-width:1240px;margin:0 auto;display:flex;gap:24px;align-items:end;
 header h1{font-size:clamp(30px,5vw,48px);color:var(--bg)}
 header p{margin:8px 0 0;opacity:.75}
 .staffrow{display:flex;gap:10px;flex-wrap:wrap}
-.chip{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:color-mix(in srgb,var(--bg) 12%,transparent);font-size:14px}
-.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;font-size:14px}
+.av{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;font-size:14px;overflow:hidden}
+.av svg,.sp svg{width:100%;height:100%;display:block}
+.sp{position:relative}.sp .t{position:absolute;inset:0;opacity:0}
+.talk .sp .t{animation:mouth .32s steps(1) infinite}
+.talk .sp{animation:bob .64s steps(2) infinite}
+@keyframes mouth{50%{opacity:1}}@keyframes bob{50%{transform:translateY(-3px)}}
+.team{max-width:1240px;margin:22px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:color-mix(in srgb,var(--bg) 9%,transparent);border-radius:12px;padding:14px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;transition:background .2s}
+.card .sp{width:72px;height:72px;border-radius:10px}
+.card b{display:block;font-size:17px;color:var(--bg)}
+.card .r{font-size:13px;opacity:.75}
+.card q{display:block;font-size:13px;margin-top:4px;opacity:.9}
+.card .st{display:inline-block;font-size:12px;margin-top:6px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.card.talk{background:color-mix(in srgb,var(--bg) 20%,transparent)}
+.card.talk .st{background:var(--acc);color:#fff}
+.card.off{opacity:.4}
+@media(max-width:480px){.card{grid-template-columns:52px minmax(0,1fr);padding:10px}.card .sp{width:52px;height:52px}.card q{display:none}}
 </style>
 <header><div class="in">
-  <div><h1 id="coName">AI 마케팅 컴퍼니</h1><p>대표님이 안건을 올리면 네 명의 AI 팀장이 회의하고 회의록까지 정리합니다.</p></div>
-  <div class="staffrow" id="headStaff"></div>
-</div></header>
+  <div><h1 id="coName">AI 마케팅 컴퍼니</h1><p>대표님이 안건을 올리면 네 명의 팀장이 회의하고 회의록까지 정리합니다.</p></div>
+</div>
+<div class="team" id="team"></div></header>
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
@@ -104,7 +120,7 @@ aside h2{font-size:20px}
 .bar .rounds{display:flex;align-items:center;gap:8px}
 .bar .rounds select{width:auto}
 .msg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
-.msg .av{width:44px;height:44px;font-size:16px}
+.msg .av{width:48px;height:48px;font-size:16px}
 .who{font-weight:700}
 .who span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
 .body{overflow-wrap:anywhere}
@@ -188,15 +204,27 @@ const COMMON=`당신은 한국의 마케팅 에이전시 소속 전문가입니�
 const REG=`- 의료광고(의료법 제56조: 치료경험담, 전후사진 단독 사용, 과장·비교·최상급 표현, 할인 미끼 등 금지)와 건강기능식품 표시광고 규정(질병 예방·치료 표현 금지)을 지키는 안만 제안하고, 위험한 표현은 지적합니다.`;
 
 const STAFF=[
- {id:'research',title:'리서치 팀장',ai:'퍼플렉시티',color:'#0b4f8a',pick:[/^perplexity\/sonar-pro$/,/^perplexity\/sonar$/],fb:'perplexity/sonar-pro',
+ {id:'research',name:"박서연",quote:"근거 없으면 말 안 해요.",tone:"차분하고 꼼꼼한 말투. 숫자와 출처를 꼭 챙기고, 근거 없는 주장에는 바로 '출처가 있나요?'라고 묻습니다.",title:'리서치 팀장',ai:'퍼플렉시티',color:'#0b4f8a',pick:[/^perplexity\/sonar-pro$/,/^perplexity\/sonar$/],fb:'perplexity/sonar-pro',
   role:'역할: 리서치 팀장. 웹 검색으로 최신 시장 동향, 경쟁사 사례, 검색 트렌드, 타깃 인사이트를 근거와 출처와 함께 제시합니다. 숫자에는 출처를 붙입니다.'},
- {id:'strategy',title:'전략기획 이사',ai:'제미나이',color:'#b45309',pick:[/^google\/gemini-[\d.]+-pro(-preview)?$/,/^google\/gemini-[\d.]+-flash$/],fb:'google/gemini-2.5-pro',
+ {id:'strategy',name:"김도윤",quote:"그래서 숫자로 어떻게 되죠?",tone:"짧고 냉정한 말투. 결론부터 말하고, 목표·예산·KPI에 안 맞는 아이디어는 정중하지만 분명하게 자릅니다.",title:'전략기획 이사',ai:'제미나이',color:'#b45309',pick:[/^google\/gemini-[\d.]+-pro(-preview)?$/,/^google\/gemini-[\d.]+-flash$/],fb:'google/gemini-2.5-pro',
   role:'역할: 전략기획 이사. 포지셔닝, 타깃 세분화, 고객 여정(퍼널), 채널별 예산 배분, KPI를 설계합니다. 다른 팀장의 아이디어가 목표와 예산에 맞는지 냉정하게 따집니다.'},
- {id:'creative',title:'크리에이티브 디렉터',ai:'챗GPT',color:'#c1121f',pick:[/^openai\/gpt-\d(\.\d)?$/,/^openai\/gpt-\d(?!.*(mini|nano|image|audio|oss|codex|search))/],fb:'openai/gpt-5',
+ {id:'creative',name:"이하람",quote:"일단 세게 가보죠.",tone:"에너지 넘치고 감각적인 말투. 과감한 아이디어를 먼저 던지고, 반대 의견이 오면 더 나은 안으로 받아칩니다.",title:'크리에이티브 디렉터',ai:'챗GPT',color:'#c1121f',pick:[/^openai\/gpt-\d(\.\d)?$/,/^openai\/gpt-\d(?!.*(mini|nano|image|audio|oss|codex|search))/],fb:'openai/gpt-5',
   role:'역할: 크리에이티브 디렉터. 캠페인 빅아이디어, 컨셉 이름, 헤드카피와 서브카피를 최소 3안씩 내고, 어떤 안을 왜 추천하는지 말합니다.'},
- {id:'social',title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/^meta\/muse-spark-[\d.]+$/,/muse-spark/i],fb:'',
+ {id:'social',name:"최유나",quote:"첫 3초에 안 잡히면 끝이에요.",tone:"빠르고 트렌디한 말투. 요즘 릴스·숏폼 문법을 잘 알고, 실제로 찍을 수 있는지를 기준으로 판단합니다.",title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/^meta\/muse-spark-[\d.]+$/,/muse-spark/i],fb:'',
   role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다.'}
 ];
+// 도트 캐릭터 (16x16)
+const PX_BASE={"k": "#24212c", "s": "#f7d2b2", "S": "#e7b08a", "e": "#24212c", "w": "#ffffff", "m": "#c4554d", "p": "#f4a3a0", "g": "#5b6b85"};
+const PX={"research": {"g": ["................", "....kkkkkkkk....", "...khhhhhhhhk...", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "..khsssssssshk..", "..khgegssgeghk..", "..khsggssggshk..", "..khpssmmssphk..", "..hhSssssssShh..", "..hhhkkkkkkhhh..", "....kwwsswwk....", "...kcwwccwwck...", "..kcccwccwccck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#5a3a2a", "c": "#1f4e8c", "C": "#163b6b"}}, "strategy": {"g": ["................", ".....kkkkkk.....", "....khhhhhhk....", "...khhhhhhhhk...", "...khhhhhhssk...", "...kkkssssksk...", "...ksessssesk...", "...ksessssesk...", "...kssskksssk...", "...kSssssssSk...", ".....kkkkkk.....", "....kcwsswck....", "...kccwaawcck...", "..kcccwaawccck..", "..kccccaacccck..", "..kccccaacccck.."], "pal": {"h": "#3a3946", "c": "#c2620c", "C": "#8a4407", "a": "#7a1d1d"}}, "creative": {"g": [".......kk.......", "....kaaaaaak....", "..kaaaaaaaaaak..", "..kkkkkkkkkkkk..", "..khhhhhhhhhhk..", "..khsssssssshk..", "..khsesssssshk..", "..khsessskkshk..", "..khpsmmmmsphk..", "..hhSssssssShh..", "..hhhkkkkkkhhh..", "....kcccccck....", "...kcCccccCck...", "..kccCccccCcck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#3a3946", "a": "#d7263d", "c": "#d7263d", "C": "#9c1426"}}, "social": {"g": ["....kkkkkkkk....", "...kaaaaaaaak...", "..kahhhhhhhhak..", "..kahhhhhhhhak..", ".kaahhhhhhhhaak.", ".kaassssssssaak.", ".kaasessssesaak.", "..khsesssseshk..", "..khpsmmmmsphkh.", "..hhSssssssShhh.", "..hhhkkkkkkhhhh.", "....kcwsswck.hh.", "...kccwccwcck.h.", "..kcccwccwccck..", "..kcccCCCCccck..", "..kcccccccccck.."], "pal": {"h": "#b0703f", "a": "#2f3442", "c": "#17a2a0", "C": "#0f7b79"}}};
+function pxSvg(id,talk){
+  const sp=PX[id],pal={...PX_BASE,...sp.pal};let g=sp.g;
+  if(talk)g=g.map((r,y)=>y===8?r.slice(0,4)+r.slice(4,12).replace(/[mk]/g,c=>c==='m'?'k':'m')+r.slice(12):r);
+  let out='';g.forEach((r,y)=>{let x=0;while(x<16){const c=r[x];let w=1;while(x+w<16&&r[x+w]===c)w++;if(pal[c])out+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${pal[c]}"/>`;x+=w}});
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
+}
+const tint=c=>`color-mix(in srgb,${c} 22%,#fff)`;
+const ava=s=>`<div class="av sp" style="background:${tint(s.color)}">${pxSvg(s.id)}<div class="t">${pxSvg(s.id,1)}</div></div>`;
+
 const PRESETS=[
  ['캠페인 기획','다음 달 캠페인의 목표, 핵심 메시지, 채널별 실행안과 예산 배분을 정해 주세요.'],
  ['카피 회의','메인 헤드카피와 서브카피 후보를 뽑고 최종 1안을 골라 주세요.'],
@@ -209,7 +237,11 @@ const PRESETS=[
 let models=[],cfg=store.get('cfg',{}),busy=false,ctrl=null,log=[],minutes='',spent=0,current=null;
 
 // header chips
-$('headStaff').innerHTML=STAFF.map(s=>`<div class="chip"><div class="av" style="background:${s.color}">${s.ai[0]}</div>${esc(s.title)} · ${esc(s.ai)}</div>`).join('');
+$('team').innerHTML=STAFF.map(s=>`<div class="card" id="card_${s.id}"><div class="sp" style="background:${tint(s.color)}">${pxSvg(s.id)}<div class="t">${pxSvg(s.id,1)}</div></div><div><b>${esc(s.name)}</b><span class="r">${esc(s.title)} · ${esc(s.ai)}</span><q>${esc(s.quote)}</q><span class="st" id="st_${s.id}">대기 중</span></div></div>`).join('');
+function setState(id,st){STAFF.forEach(s=>{const c=$('card_'+s.id);if(!c)return;const on=$('on_'+s.id)?.checked!==false;
+  c.classList.toggle('off',!on);
+  const mine=s.id===id;c.classList.toggle('talk',mine&&st==='talk');
+  $('st_'+s.id).textContent=!on?'휴가 중':mine?(st==='talk'?'발언 중':st==='write'?'회의록 작성 중':'대기 중'):(id&&st?'듣는 중':'대기 중')})}
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="ghost" data-i="${i}">${p[0]}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('button');if(b)$('topic').value=PRESETS[b.dataset.i][1]};
 
@@ -226,9 +258,9 @@ function saveCfg(){
   if($('saveKey').checked)store.set('key',$('key').value.trim());else store.del('key');
   syncName();
 }
-$('staffCfg').innerHTML=STAFF.map(s=>`<div class="staffcfg"><div class="sc-top"><div class="av" style="background:${s.color}">${s.ai[0]}</div><b>${esc(s.title)}<br><span class="small">${esc(s.ai)}</span></b><input type="checkbox" id="on_${s.id}" checked aria-label="${esc(s.title)} 참석"></div>
+$('staffCfg').innerHTML=STAFF.map(s=>`<div class="staffcfg"><div class="sc-top">${ava(s)}<b>${esc(s.name)} ${esc(s.title)}<br><span class="small">${esc(s.ai)}</span></b><input type="checkbox" id="on_${s.id}" checked aria-label="${esc(s.title)} 참석"></div>
 <label for="m_${s.id}" class="small" style="margin:8px 0 4px">모델 ID</label><input id="m_${s.id}" list="mlist" placeholder="모델을 고르거나 입력"></div>`).join('')+'<datalist id="mlist"></datalist>';
-$('secretary').innerHTML=STAFF.map(s=>`<option value="${s.id}">${esc(s.title)} (${esc(s.ai)})</option>`).join('');
+$('secretary').innerHTML=STAFF.map(s=>`<option value="${s.id}">${esc(s.name)} ${esc(s.title)} (${esc(s.ai)})</option>`).join('');
 $('secretary').value=cfg.secretary||'strategy';
 STAFF.forEach(s=>{const c=cfg.staff?.[s.id];if(c){$('on_'+s.id).checked=c.on!==false;if(c.model)$('m_'+s.id).value=c.model}});
 document.querySelector('aside').addEventListener('change',saveCfg);
@@ -251,12 +283,12 @@ fetch('https://openrouter.ai/api/v1/models').then(r=>r.json()).then(j=>{
 
 // transcript helpers
 const staffById=id=>STAFF.find(s=>s.id===id);
-const label=e=>e.who==='ceo'?'대표':`${staffById(e.who).title}(${staffById(e.who).ai})`;
+const label=e=>e.who==='ceo'?'대표':`${staffById(e.who).name} ${staffById(e.who).title}(${staffById(e.who).ai})`;
 const transcript=()=>log.map(e=>`[${label(e)}]\n${e.text}`).join('\n\n');
 function bubble(e){
   const s=e.who==='ceo'?{color:'#10131a',ai:'대',title:'대표'}:staffById(e.who);
   const d=document.createElement('div');d.className='msg';
-  d.innerHTML=`<div class="av" style="background:${e.who==='ceo'?'var(--ink);color:var(--bg)':s.color}">${esc(e.who==='ceo'?'대':s.ai[0])}</div><div><div class="who">${esc(e.who==='ceo'?'대표':s.title)}<span>${esc(e.who==='ceo'?'':s.ai+(e.model?' · '+e.model:''))}${e.round?' · '+e.round+'바퀴째':''}</span></div><div class="body"></div><div class="src"></div></div>`;
+  d.innerHTML=`${e.who==='ceo'?'<div class="av" style="background:var(--ink);color:var(--bg)">대</div>':ava(s)}<div><div class="who">${esc(e.who==='ceo'?'대표':s.name+' '+s.title)}<span>${esc(e.who==='ceo'?'':s.ai+(e.model?' · '+e.model:''))}${e.round?' · '+e.round+'바퀴째':''}</span></div><div class="body"></div><div class="src"></div></div>`;
   $('log').appendChild(d);
   const b=d.querySelector('.body'),src=d.querySelector('.src');
   const draw=()=>{b.innerHTML=md(e.text);src.innerHTML=(e.sources||[]).slice(0,8).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}] ${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,50))}</a>`).join('')};
@@ -283,11 +315,11 @@ async function chat(model,messages,onText){
         if(j.usage?.cost)out.cost=j.usage.cost;}catch(e){}}}
   return out;
 }
-function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n${s.role}\n\n회사: ${$('company').value}\n클라이언트 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}`}
+function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n당신의 이름은 ${s.name}입니다. 다른 팀장도 이름으로 부릅니다(${STAFF.map(x=>x.name+' '+x.title).join(', ')}).\n${s.role}\n성격: ${s.tone}\n\n회사: ${$('company').value}\n클라이언트 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}`}
 
 async function speak(s,round,total){
   const model=$('m_'+s.id).value.trim();
-  const e={who:s.id,text:'',model,round};log.push(e);const v=bubble(e);v.b.classList.add('typing');
+  const e={who:s.id,text:'',model,round};log.push(e);const v=bubble(e);v.b.classList.add('typing');setState(s.id,'talk');v.b.closest('.msg').classList.add('talk');
   v.b.scrollIntoView({block:'nearest',behavior:'smooth'});
   if(!model){e.text='모델 ID가 비어 있어 이번 차례는 건너뜁니다.';v.b.classList.remove('typing');v.draw();v.b.classList.add('err');return}
   let raf=0;
@@ -296,7 +328,7 @@ async function speak(s,round,total){
       t=>{e.text=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;v.draw()})});
     e.text=o.text||'(응답 없음)';e.sources=o.sources;spent+=o.cost;
   }catch(err){if(err.name==='AbortError')e.text+=(e.text?'\n\n':'')+'_(회의 중단)_';else{e.text=`오류: ${err.message}`;v.b.classList.add('err')}}
-  v.b.classList.remove('typing');v.draw();showMeta();
+  v.b.classList.remove('typing');v.draw();showMeta();v.b.closest('.msg').classList.remove('talk');setState(null);
 }
 async function rounds(n,startAt){
   const on=STAFF.filter(s=>$('on_'+s.id).checked);
@@ -324,12 +356,12 @@ $('more').onclick=async()=>{
 $('wrap').onclick=async()=>{
   const s=staffById($('secretary').value),model=$('m_'+s.id).value.trim();
   const t=$('ceo').value.trim();if(t){const e={who:'ceo',text:t};log.push(e);bubble(e);$('ceo').value=''}
-  const box=document.createElement('div');box.className='minutes';box.innerHTML=`<h3>회의록</h3><p class="small">작성: ${esc(s.title)} (${esc(s.ai)})</p><div class="body typing"></div>`;
+  const box=document.createElement('div');box.className='minutes';box.innerHTML=`<h3>회의록</h3><p class="small">작성: ${esc(s.name)} ${esc(s.title)} (${esc(s.ai)})</p><div class="body typing"></div>`;
   $('log').appendChild(box);const b=box.querySelector('.body');box.scrollIntoView({behavior:'smooth'});
-  ctrl=new AbortController();setBusy(true);
-  try{const o=await chat(model,[{role:'system',content:'당신은 마케팅 에이전시의 회의록 담당입니다. 한국어로, 군더더기 없이 씁니다. 회의에 없던 내용은 지어내지 않습니다.'},
+  ctrl=new AbortController();setBusy(true);setState(s.id,'write');
+  try{const o=await chat(model,[{role:'system',content:`당신은 마케팅 에이전시의 회의록 담당 ${s.name}입니다.`+' 한국어로, 군더더기 없이 씁니다. 회의에 없던 내용은 지어내지 않습니다.'},
     {role:'user',content:`안건: ${current?.topic}\n\n[회의 전문]\n${transcript()}\n\n아래 형식으로 회의록을 써 주세요.\n## 결론 (3줄 이내)\n## 최종 채택안\n## 실행 계획 (표: 할 일 | 담당 팀장 | 기한 | 산출물)\n## 남은 이견·확인 필요 사항\n## 규정·리스크 체크`}],
-    x=>{minutes=x;b.innerHTML=md(x)});minutes=o.text;spent+=o.cost}
+    x=>{minutes=x;b.innerHTML=md(x)});setState(null);minutes=o.text;spent+=o.cost}
   catch(err){b.innerHTML=`<span class="err">오류: ${esc(err.message)}</span>`}
   b.classList.remove('typing');b.innerHTML=md(minutes)||b.innerHTML;setBusy(false);showMeta();saveHist();
 };
@@ -381,7 +413,7 @@ $('history').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;c
   current=x;log=x.log;minutes=x.minutes||'';spent=x.spent||0;$('topic').value=x.topic;$('log').innerHTML='';log.forEach(bubble);
   if(minutes){const m=document.createElement('div');m.className='minutes';m.innerHTML=`<h3>회의록</h3><div class="body">${md(minutes)}</div>`;$('log').appendChild(m)}
   $('ceoBox').hidden=false;showMeta();window.scrollTo({top:0,behavior:'smooth'})};
-drawHist();initFb();
+drawHist();initFb();setState(null);document.querySelector('aside').addEventListener('change',()=>setState(null));
 }
 </script>
 </body>
