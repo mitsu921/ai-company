@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 마케팅 컴퍼니 회의실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--panel:light-dark(#f4f5f7,#171b22);--line:light-dark(#dfe2e7,#2a303a);--ink:light-dark(#10131a,#e9ecf1);--mute:light-dark(#5b6270,#9aa3b2);--acc:#c1121f;--pru:light-dark(#0b4f8a,#5aa2e0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.red{background:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pru);outline-offset:2px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:28px 20px 24px}
+header .in{max-width:1240px;margin:0 auto;display:flex;gap:24px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(30px,5vw,48px);color:var(--bg)}
+header p{margin:8px 0 0;opacity:.75}
+.staffrow{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:color-mix(in srgb,var(--bg) 12%,transparent);font-size:14px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;font-size:14px}
+</style>
+<header><div class="in">
+  <div><h1 id="coName">AI 마케팅 컴퍼니</h1><p>대표님이 안건을 올리면 네 명의 AI 팀장이 회의하고 회의록까지 정리합니다.</p></div>
+  <div class="staffrow" id="headStaff"></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+aside section{background:var(--panel);border-radius:12px;padding:18px;margin-bottom:16px}
+aside h2{font-size:20px}
+.staffcfg{border-top:1px solid var(--line);padding:12px 0}
+.staffcfg:first-of-type{border-top:0}
+.sc-top{display:flex;align-items:center;gap:10px}
+.sc-top b{flex:1}
+.sc-top input[type=checkbox]{width:22px;height:22px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets button{padding:6px 12px;min-height:36px;font-size:14px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.check{display:flex;gap:8px;align-items:center;font-weight:500;margin:10px 0 0}
+.check input{width:20px;height:20px;flex:none}
+.hist button{display:block;width:100%;text-align:left;margin-top:6px;font-weight:500;font-size:14px}
+</style>
+<main>
+<aside>
+  <section>
+    <h2>회사 설정</h2>
+    <label for="key">OpenRouter API 키</label>
+    <input id="key" type="password" placeholder="sk-or-..." autocomplete="off">
+    <div class="check"><input type="checkbox" id="saveKey"><span class="small">이 브라우저에 키 저장 (공용 PC에서는 끄세요)</span></div>
+    <label for="company">회사 이름</label>
+    <input id="company" value="AI 마케팅 컴퍼니">
+    <p class="small" id="modelStatus">모델 목록 불러오는 중…</p>
+    <div id="staffCfg"></div>
+    <label for="secretary">회의록 담당</label>
+    <select id="secretary"></select>
+  </section>
+
+  <section>
+    <h2>클라이언트 브리프</h2>
+    <label for="brief">브랜드·상품·타깃·예산·제약</label>
+    <textarea id="brief" rows="6" placeholder="예: 강남 성형외과, 리프팅 시술 홍보. 타깃 35~50대 여성. 월 광고비 300만 원. 인스타·네이버 블로그 위주."></textarea>
+    <div class="check"><input type="checkbox" id="regulated" checked><span>의료·건기식 광고 규정 지키며 제안하기</span></div>
+  </section>
+
+  <section>
+    <h2>기록 동기화</h2>
+    <p class="small" id="syncState">꺼져 있어요. 지금은 이 기기에만 저장돼요.</p>
+    <div id="fbSetup">
+      <label for="fbcfg">Firebase 웹 앱 설정 붙여넣기</label>
+      <textarea id="fbcfg" rows="4" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea>
+      <div class="bar"><button id="fbSave" class="ghost">설정 저장</button></div>
+    </div>
+    <div class="bar"><button id="login" hidden>Google로 로그인</button><button id="logout" class="ghost" hidden>로그아웃</button></div>
+  </section>
+
+  <section class="hist">
+    <h2>지난 회의</h2>
+    <div id="history"><p class="small">아직 없어요.</p></div>
+  </section>
+</aside>
+
+<style>
+.room h2{font-size:clamp(24px,3vw,32px)}
+.agenda{background:var(--panel);border-radius:12px;padding:18px;margin:14px 0 20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.bar .rounds{display:flex;align-items:center;gap:8px}
+.bar .rounds select{width:auto}
+.msg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.msg .av{width:44px;height:44px;font-size:16px}
+.who{font-weight:700}
+.who span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.body{overflow-wrap:anywhere}
+.body p{margin:.4em 0}
+.body ul,.body ol{padding-left:1.3em;margin:.4em 0}
+.body h1,.body h2,.body h3,.body h4{font-family:Pretendard,sans-serif;font-size:17px;margin:.8em 0 .3em}
+.body table{border-collapse:collapse;display:block;overflow-x:auto}
+.body td,.body th{border:1px solid var(--line);padding:4px 8px;font-size:14px}
+.body a{color:var(--pru)}
+.src{font-size:13px;color:var(--mute);margin-top:6px}
+.src a{color:var(--pru);margin-right:10px;overflow-wrap:anywhere}
+.err{color:var(--acc);font-weight:600}
+.typing::after{content:"▍";animation:b 1s steps(2) infinite}
+@keyframes b{50%{opacity:0}}
+.minutes{border:2px solid var(--ink);border-radius:12px;padding:18px;margin-top:20px}
+.minutes h3{font-size:22px;margin-bottom:6px}
+.ceo{background:var(--panel);border-radius:12px;padding:16px;margin-top:18px}
+.empty{padding:40px 0;color:var(--mute)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+<section class="room">
+  <h2>회의실</h2>
+  <div class="agenda">
+    <label for="topic" style="margin-top:0">오늘의 안건</label>
+    <textarea id="topic" rows="3" placeholder="예: 다음 달 리프팅 이벤트 캠페인 컨셉과 인스타 릴스 3편 기획"></textarea>
+    <div class="presets" id="presets"></div>
+    <div class="bar">
+      <div class="rounds"><label for="rounds" style="margin:0">토론</label>
+        <select id="rounds"><option value="1">1바퀴</option><option value="2" selected>2바퀴</option><option value="3">3바퀴</option></select></div>
+      <button id="start" class="red">회의 시작</button>
+      <button id="stop" class="ghost" disabled>중단</button>
+    </div>
+  </div>
+
+  <div id="log"><p class="empty">안건을 적고 회의를 시작하세요. 리서치 팀장 → 전략기획 이사 → 크리에이티브 디렉터 → 소셜·콘텐츠 팀장 순서로 발언하고, 서로의 의견에 동의하거나 반박합니다.</p></div>
+
+  <div class="ceo" id="ceoBox" hidden>
+    <label for="ceo" style="margin-top:0">대표님 한마디 (방향 지시, 추가 질문)</label>
+    <textarea id="ceo" rows="3" placeholder="예: 카피는 2안이 좋아요. 예산 200만 원으로 줄이면 어떻게 바뀌죠?"></textarea>
+    <div class="bar">
+      <button id="more">한 바퀴 더</button>
+      <button id="wrap" class="red">회의록 정리</button>
+      <button id="copy" class="ghost">전체 복사</button>
+      <button id="dl" class="ghost">.md 저장</button>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// 배포할 때 여기에 Firebase 웹 설정을 넣으면 모든 기기에서 따로 붙여넣을 필요가 없어요.
+window.FB_CONFIG = null;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>{try{return DOMPurify.sanitize(marked.parse(s||''))}catch(e){return esc(s).replace(/\n/g,'<br>')}};
+const store={get(k,d){try{const v=localStorage.getItem('aimc_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aimc_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('aimc_'+k)}catch(e){}}};
+
+const COMMON=`당신은 한국의 마케팅 에이전시 소속 전문가입니다. 대표(클라이언트 담당 대표)가 주재하는 회의에 참석 중입니다.
+규칙:
+- 반드시 한국어로, 실무자 말투로 말합니다.
+- 앞 사람의 발언을 이름(직함)으로 짚으며 동의, 보완, 반박을 분명히 합니다. 이미 나온 말을 되풀이하지 않습니다.
+- 600~900자 안팎. 핵심은 굵게, 실행안은 번호 목록으로.
+- 모르는 수치나 사례는 지어내지 말고 "확인 필요"라고 표시합니다.
+- 마지막 줄에 "다음 사람에게:"로 한 가지 질문이나 요청을 남깁니다.`;
+const REG=`- 의료광고(의료법 제56조: 치료경험담, 전후사진 단독 사용, 과장·비교·최상급 표현, 할인 미끼 등 금지)와 건강기능식품 표시광고 규정(질병 예방·치료 표현 금지)을 지키는 안만 제안하고, 위험한 표현은 지적합니다.`;
+
+const STAFF=[
+ {id:'research',title:'리서치 팀장',ai:'퍼플렉시티',color:'#0b4f8a',pick:[/^perplexity\/sonar-pro/,/^perplexity\/sonar/],fb:'perplexity/sonar-pro',
+  role:'역할: 리서치 팀장. 웹 검색으로 최신 시장 동향, 경쟁사 사례, 검색 트렌드, 타깃 인사이트를 근거와 출처와 함께 제시합니다. 숫자에는 출처를 붙입니다.'},
+ {id:'strategy',title:'전략기획 이사',ai:'제미나이',color:'#b45309',pick:[/^google\/gemini-[\d.]+-pro(?!.*(image|tts|exp))/,/^google\/gemini(?!.*(image|tts|embed|lite))/],fb:'google/gemini-2.5-pro',
+  role:'역할: 전략기획 이사. 포지셔닝, 타깃 세분화, 고객 여정(퍼널), 채널별 예산 배분, KPI를 설계합니다. 다른 팀장의 아이디어가 목표와 예산에 맞는지 냉정하게 따집니다.'},
+ {id:'creative',title:'크리에이티브 디렉터',ai:'챗GPT',color:'#c1121f',pick:[/^openai\/gpt-\d(\.\d)?$/,/^openai\/gpt-\d(?!.*(mini|nano|image|audio|oss|codex|search))/],fb:'openai/gpt-5',
+  role:'역할: 크리에이티브 디렉터. 캠페인 빅아이디어, 컨셉 이름, 헤드카피와 서브카피를 최소 3안씩 내고, 어떤 안을 왜 추천하는지 말합니다.'},
+ {id:'social',title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/muse-spark/i,/muse/i],fb:'',
+  role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다.'}
+];
+const PRESETS=[
+ ['캠페인 기획','다음 달 캠페인의 목표, 핵심 메시지, 채널별 실행안과 예산 배분을 정해 주세요.'],
+ ['카피 회의','메인 헤드카피와 서브카피 후보를 뽑고 최종 1안을 골라 주세요.'],
+ ['릴스 기획','인스타 릴스 3편을 기획해 주세요. 훅, 장면, 자막, CTA까지.'],
+ ['메타 광고 소재','메타(인스타·페북) 광고 소재 5개와 타깃 설정, 테스트 순서를 정해 주세요.'],
+ ['콘텐츠 캘린더','다음 4주 블로그·인스타 콘텐츠 캘린더를 짜 주세요.'],
+ ['경쟁사 분석','주요 경쟁사 3곳의 마케팅을 비교하고 우리가 파고들 틈을 찾아 주세요.']
+];
+
+let models=[],cfg=store.get('cfg',{}),busy=false,ctrl=null,log=[],minutes='',spent=0,current=null;
+
+// header chips
+$('headStaff').innerHTML=STAFF.map(s=>`<div class="chip"><div class="av" style="background:${s.color}">${s.ai[0]}</div>${esc(s.title)} · ${esc(s.ai)}</div>`).join('');
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="ghost" data-i="${i}">${p[0]}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b)$('topic').value=PRESETS[b.dataset.i][1]};
+
+// settings
+const k=store.get('key','');if(k){$('key').value=k;$('saveKey').checked=true}
+if(cfg.company){$('company').value=cfg.company}
+if(cfg.brief)$('brief').value=cfg.brief;
+if(cfg.regulated===false)$('regulated').checked=false;
+const syncName=()=>{$('coName').textContent=$('company').value||'AI 마케팅 컴퍼니';document.title=$('coName').textContent+' 회의실'};syncName();
+function saveCfg(){
+  cfg.company=$('company').value;cfg.brief=$('brief').value;cfg.regulated=$('regulated').checked;cfg.secretary=$('secretary').value;
+  cfg.staff=Object.fromEntries(STAFF.map(s=>[s.id,{on:$('on_'+s.id).checked,model:$('m_'+s.id).value.trim()}]));
+  store.set('cfg',cfg);
+  if($('saveKey').checked)store.set('key',$('key').value.trim());else store.del('key');
+  syncName();
+}
+$('staffCfg').innerHTML=STAFF.map(s=>`<div class="staffcfg"><div class="sc-top"><div class="av" style="background:${s.color}">${s.ai[0]}</div><b>${esc(s.title)}<br><span class="small">${esc(s.ai)}</span></b><input type="checkbox" id="on_${s.id}" checked aria-label="${esc(s.title)} 참석"></div>
+<label for="m_${s.id}" class="small" style="margin:8px 0 4px">모델 ID</label><input id="m_${s.id}" list="mlist" placeholder="모델을 고르거나 입력"></div>`).join('')+'<datalist id="mlist"></datalist>';
+$('secretary').innerHTML=STAFF.map(s=>`<option value="${s.id}">${esc(s.title)} (${esc(s.ai)})</option>`).join('');
+$('secretary').value=cfg.secretary||'strategy';
+STAFF.forEach(s=>{const c=cfg.staff?.[s.id];if(c){$('on_'+s.id).checked=c.on!==false;if(c.model)$('m_'+s.id).value=c.model}});
+document.querySelector('aside').addEventListener('change',saveCfg);
+$('company').addEventListener('input',syncName);
+
+// model list
+function autoPick(){
+  STAFF.forEach(s=>{const el=$('m_'+s.id);if(el.value)return;
+    let id='';for(const re of s.pick){const m=models.find(m=>re.test(m.id));if(m){id=m.id;break}}
+    el.value=id||s.fb;});
+  const miss=STAFF.filter(s=>!$('m_'+s.id).value).map(s=>s.ai);
+  $('modelStatus').textContent=`모델 ${models.length}개를 불러와 최신 모델로 자동 배정했어요.`+(miss.length?` ${miss.join(', ')}는 찾지 못해서 직접 입력이 필요해요.`:'');
+  saveCfg();
+}
+fetch('https://openrouter.ai/api/v1/models').then(r=>r.json()).then(j=>{
+  models=(j.data||[]).sort((a,b)=>(b.created||0)-(a.created||0));
+  $('mlist').innerHTML=models.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  autoPick();
+}).catch(()=>{$('modelStatus').textContent='모델 목록을 불러오지 못했어요. 기본값을 넣었으니 필요하면 직접 고쳐 주세요.';autoPick()});
+
+// transcript helpers
+const staffById=id=>STAFF.find(s=>s.id===id);
+const label=e=>e.who==='ceo'?'대표':`${staffById(e.who).title}(${staffById(e.who).ai})`;
+const transcript=()=>log.map(e=>`[${label(e)}]\n${e.text}`).join('\n\n');
+function bubble(e){
+  const s=e.who==='ceo'?{color:'#10131a',ai:'대',title:'대표'}:staffById(e.who);
+  const d=document.createElement('div');d.className='msg';
+  d.innerHTML=`<div class="av" style="background:${e.who==='ceo'?'var(--ink);color:var(--bg)':s.color}">${esc(e.who==='ceo'?'대':s.ai[0])}</div><div><div class="who">${esc(e.who==='ceo'?'대표':s.title)}<span>${esc(e.who==='ceo'?'':s.ai+(e.model?' · '+e.model:''))}${e.round?' · '+e.round+'바퀴째':''}</span></div><div class="body"></div><div class="src"></div></div>`;
+  $('log').appendChild(d);
+  const b=d.querySelector('.body'),src=d.querySelector('.src');
+  const draw=()=>{b.innerHTML=md(e.text);src.innerHTML=(e.sources||[]).slice(0,8).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}] ${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,50))}</a>`).join('')};
+  draw();return {b,draw};
+}
+function showMeta(){$('meta').innerHTML=spent?`<span>이번 회의 비용 약 $${spent.toFixed(4)}</span>`:''}
+function setBusy(v){busy=v;$('start').disabled=v;$('stop').disabled=!v;$('more').disabled=v;$('wrap').disabled=v}
+
+// API
+async function chat(model,messages,onText){
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctrl.signal,
+    headers:{'Authorization':'Bearer '+$('key').value.trim(),'Content-Type':'application/json','X-Title':'AI Marketing Company'},
+    body:JSON.stringify({model,messages,stream:true,usage:{include:true}})});
+  if(!r.ok){let t='';try{t=(await r.json()).error?.message}catch(e){}
+    const hint={401:'API 키를 확인해 주세요.',402:'OpenRouter 크레딧이 부족해요.',404:'모델 ID를 찾을 수 없어요.',429:'요청이 많아요. 잠시 후 다시.'}[r.status]||'';
+    throw new Error(`${r.status} ${hint} ${t||''}`)}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out={text:'',sources:[],cost:0};
+  while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;
+      try{const j=JSON.parse(d);const c=j.choices?.[0]?.delta?.content;if(c){out.text+=c;onText(out.text)}
+        if(Array.isArray(j.citations))out.sources=j.citations;
+        const an=j.choices?.[0]?.delta?.annotations;if(Array.isArray(an))an.forEach(a=>{const u=a.url_citation?.url;if(u&&!out.sources.includes(u))out.sources.push(u)});
+        if(j.usage?.cost)out.cost=j.usage.cost;}catch(e){}}}
+  return out;
+}
+function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n${s.role}\n\n회사: ${$('company').value}\n클라이언트 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}`}
+
+async function speak(s,round,total){
+  const model=$('m_'+s.id).value.trim();
+  const e={who:s.id,text:'',model,round};log.push(e);const v=bubble(e);v.b.classList.add('typing');
+  v.b.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(!model){e.text='모델 ID가 비어 있어 이번 차례는 건너뜁니다.';v.b.classList.remove('typing');v.draw();v.b.classList.add('err');return}
+  let raf=0;
+  try{
+    const o=await chat(model,[{role:'system',content:system(s)},{role:'user',content:`[지금까지의 회의 내용]\n${transcript().replace(/\n\n\[[^\]]+\]\n$/,'')}\n\n지금은 ${round}/${total}바퀴째, ${s.title} 차례입니다. 발언하세요.`}],
+      t=>{e.text=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;v.draw()})});
+    e.text=o.text||'(응답 없음)';e.sources=o.sources;spent+=o.cost;
+  }catch(err){if(err.name==='AbortError')e.text+=(e.text?'\n\n':'')+'_(회의 중단)_';else{e.text=`오류: ${err.message}`;v.b.classList.add('err')}}
+  v.b.classList.remove('typing');v.draw();showMeta();
+}
+async function rounds(n,startAt){
+  const on=STAFF.filter(s=>$('on_'+s.id).checked);
+  for(let r=startAt;r<startAt+n;r++){for(const s of on){if(ctrl.signal.aborted)return;await speak(s,r,startAt+n-1)}}
+}
+const lastRound=()=>Math.max(0,...log.map(e=>e.round||0));
+
+$('start').onclick=async()=>{
+  saveCfg();
+  if(!$('key').value.trim()){alertBox('OpenRouter API 키를 먼저 넣어 주세요.');return}
+  if(!$('topic').value.trim()){alertBox('안건을 적어 주세요.');return}
+  if(!STAFF.some(s=>$('on_'+s.id).checked)){alertBox('참석할 팀장을 한 명 이상 골라 주세요.');return}
+  log=[];minutes='';spent=0;current={id:Date.now(),date:new Date().toLocaleString('ko-KR'),topic:$('topic').value.trim()};
+  $('log').innerHTML='';$('ceoBox').hidden=true;showMeta();
+  const e={who:'ceo',text:`오늘 안건: ${current.topic}`};log.push(e);bubble(e);
+  ctrl=new AbortController();setBusy(true);
+  await rounds(+$('rounds').value,1);
+  setBusy(false);$('ceoBox').hidden=false;saveHist();
+};
+$('stop').onclick=()=>ctrl?.abort();
+$('more').onclick=async()=>{
+  const t=$('ceo').value.trim();if(t){const e={who:'ceo',text:t};log.push(e);bubble(e);$('ceo').value=''}
+  ctrl=new AbortController();setBusy(true);await rounds(1,lastRound()+1);setBusy(false);saveHist();
+};
+$('wrap').onclick=async()=>{
+  const s=staffById($('secretary').value),model=$('m_'+s.id).value.trim();
+  const t=$('ceo').value.trim();if(t){const e={who:'ceo',text:t};log.push(e);bubble(e);$('ceo').value=''}
+  const box=document.createElement('div');box.className='minutes';box.innerHTML=`<h3>회의록</h3><p class="small">작성: ${esc(s.title)} (${esc(s.ai)})</p><div class="body typing"></div>`;
+  $('log').appendChild(box);const b=box.querySelector('.body');box.scrollIntoView({behavior:'smooth'});
+  ctrl=new AbortController();setBusy(true);
+  try{const o=await chat(model,[{role:'system',content:'당신은 마케팅 에이전시의 회의록 담당입니다. 한국어로, 군더더기 없이 씁니다. 회의에 없던 내용은 지어내지 않습니다.'},
+    {role:'user',content:`안건: ${current?.topic}\n\n[회의 전문]\n${transcript()}\n\n아래 형식으로 회의록을 써 주세요.\n## 결론 (3줄 이내)\n## 최종 채택안\n## 실행 계획 (표: 할 일 | 담당 팀장 | 기한 | 산출물)\n## 남은 이견·확인 필요 사항\n## 규정·리스크 체크`}],
+    x=>{minutes=x;b.innerHTML=md(x)});minutes=o.text;spent+=o.cost}
+  catch(err){b.innerHTML=`<span class="err">오류: ${esc(err.message)}</span>`}
+  b.classList.remove('typing');b.innerHTML=md(minutes)||b.innerHTML;setBusy(false);showMeta();saveHist();
+};
+function toMd(){return `# ${$('company').value} 회의\n${current?.date||''}\n\n${log.map(e=>`### ${label(e)}${e.round?` · ${e.round}바퀴`:''}\n${e.text}${e.sources?.length?'\n\n출처: '+e.sources.join(' '):''}`).join('\n\n')}${minutes?'\n\n---\n# 회의록\n'+minutes:''}`}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(toMd());flash($('copy'),'복사됨')}catch(e){flash($('copy'),'복사 실패')}};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toMd()],{type:'text/markdown'}));a.download=`회의_${(current?.topic||'meeting').slice(0,20).replace(/[^\w가-힣 ]/g,'')}.md`;a.click()};
+function flash(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1500)}
+function alertBox(t){$('log').insertAdjacentHTML('afterbegin',`<p class="err">${esc(t)}</p>`);setTimeout(()=>$('log').querySelector('.err')?.remove(),4000)}
+
+// cloud sync (Firebase: users/{uid}/meetings/{id}, users/{uid}/settings/main)
+let db=null,user=null,unsub=null;
+const parseCfg=t=>{const o={};for(const m of String(t||'').matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g))o[m[1]]=m[2];return o.apiKey&&o.projectId?o:null};
+function syncMsg(t){$('syncState').textContent=t}
+function initFb(){
+  const c=window.FB_CONFIG||store.get('fbcfg',null);
+  $('fbSetup').hidden=!!window.FB_CONFIG;
+  if(!c||typeof firebase==='undefined'){if(c)syncMsg('Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+  try{if(!firebase.apps.length)firebase.initializeApp(c);db=firebase.firestore()}catch(e){syncMsg('Firebase 설정이 잘못됐어요: '+e.message);return}
+  $('fbSetup').hidden=true;$('login').hidden=false;syncMsg('로그인하면 모든 기기에서 같은 기록을 봐요.');
+  firebase.auth().onAuthStateChanged(u=>{user=u;$('login').hidden=!!u;$('logout').hidden=!u;unsub?.();unsub=null;
+    if(!u){syncMsg('로그아웃 상태예요. 이 기기에만 저장돼요.');return}
+    syncMsg(`${u.email} 계정과 동기화 중이에요.`);
+    const ref=db.collection('users').doc(u.uid);
+    ref.collection('settings').doc('main').get().then(d=>{const s=d.data();if(!s)return pushCfg();
+      cfg={...cfg,...s};store.set('cfg',cfg);
+      if(s.company)$('company').value=s.company;if(s.brief!=null)$('brief').value=s.brief;
+      $('regulated').checked=s.regulated!==false;if(s.secretary)$('secretary').value=s.secretary;
+      STAFF.forEach(x=>{const c=s.staff?.[x.id];if(c){$('on_'+x.id).checked=c.on!==false;if(c.model)$('m_'+x.id).value=c.model}});syncName()}).catch(e=>syncMsg('설정 불러오기 실패: '+e.message));
+    // 이 기기에만 있던 기록을 올리기
+    store.get('hist',[]).forEach(h=>ref.collection('meetings').doc(String(h.id)).set(h).catch(()=>{}));
+    unsub=ref.collection('meetings').orderBy('id','desc').limit(50).onSnapshot(q=>{
+      const cloud=q.docs.map(d=>d.data());const ids=new Set(cloud.map(x=>x.id));
+      const merged=[...cloud,...store.get('hist',[]).filter(x=>!ids.has(x.id))].sort((a,b)=>b.id-a.id).slice(0,50);
+      store.set('hist',merged);drawHist()},e=>syncMsg('기록 동기화 오류: '+e.message));
+  });
+}
+function pushCfg(){if(!user||!db)return;const {company,brief,regulated,secretary,staff}=cfg;
+  db.collection('users').doc(user.uid).collection('settings').doc('main').set(JSON.parse(JSON.stringify({company,brief,regulated,secretary,staff}))).catch(()=>{})}
+function pushMeeting(m){if(!user||!db)return;db.collection('users').doc(user.uid).collection('meetings').doc(String(m.id)).set(JSON.parse(JSON.stringify(m))).catch(e=>syncMsg('저장 실패: '+e.message))}
+$('fbSave').onclick=()=>{const c=parseCfg($('fbcfg').value);if(!c){syncMsg('apiKey와 projectId가 들어간 설정을 붙여넣어 주세요.');return}store.set('fbcfg',c);initFb()};
+$('login').onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>syncMsg('로그인 실패: '+(e.code==='auth/unauthorized-domain'?'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가해 주세요.':e.message)));
+$('logout').onclick=()=>firebase.auth().signOut();
+document.querySelector('aside').addEventListener('change',e=>{if(!e.target.closest('#fbSetup'))pushCfg()});
+
+// history
+function saveHist(){if(!current)return;const m={...current,log,minutes,spent};const h=store.get('hist',[]).filter(x=>x.id!==current.id);h.unshift(m);store.set('hist',h.slice(0,50));drawHist();pushMeeting(m)}
+function drawHist(){const h=store.get('hist',[]);$('history').innerHTML=h.length?h.map((x,i)=>`<button class="ghost" data-i="${i}">${esc(x.topic.slice(0,34))}<br><span class="small">${esc(x.date)}</span></button>`).join(''):'<p class="small">아직 없어요.</p>'}
+$('history').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=store.get('hist',[])[b.dataset.i];if(!x)return;
+  current=x;log=x.log;minutes=x.minutes||'';spent=x.spent||0;$('topic').value=x.topic;$('log').innerHTML='';log.forEach(bubble);
+  if(minutes){const m=document.createElement('div');m.className='minutes';m.innerHTML=`<h3>회의록</h3><div class="body">${md(minutes)}</div>`;$('log').appendChild(m)}
+  $('ceoBox').hidden=false;showMeta();window.scrollTo({top:0,behavior:'smooth'})};
+drawHist();initFb();
+}
+</script>
+</body>
+</html>
