@@ -241,11 +241,13 @@ const STAFF=[
  {id:'creative',name:"이하람",quote:"일단 세게 가보죠.",tone:"에너지 넘치고 감각적인 말투. 과감한 아이디어를 먼저 던지고, 반대 의견이 오면 더 나은 안으로 받아칩니다.",title:'크리에이티브 디렉터',ai:'챗GPT',color:'#c1121f',pick:[/^openai\/gpt-\d(\.\d)?$/,/^openai\/gpt-\d(?!.*(mini|nano|image|audio|oss|codex|search))/],fb:'openai/gpt-5',
   role:'역할: 크리에이티브 디렉터. 캠페인 빅아이디어, 컨셉 이름, 헤드카피와 서브카피를 최소 3안씩 내고, 어떤 안을 왜 추천하는지 말합니다.'},
  {id:'social',name:"최유나",quote:"첫 3초에 안 잡히면 끝이에요.",tone:"빠르고 트렌디한 말투. 요즘 릴스·숏폼 문법을 잘 알고, 실제로 찍을 수 있는지를 기준으로 판단합니다.",title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/^meta\/muse-spark-[\d.]+$/,/muse-spark/i],fb:'',
-  role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다.'}
+  role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다.'},
+ {id:'editor',name:"정윤슬",quote:"결국 올라가는 건 글이에요.",tone:"차분하고 단정한 말투. 좋은 아이디어는 살리고 군더더기는 덜어내며, 애매한 표현을 그냥 넘기지 않습니다.",title:'콘텐츠 편집장',ai:'클로드',color:'#c2603f',pick:[/^anthropic\/claude-sonnet-[\d.]+$/,/^anthropic\/claude-sonnet/,/^anthropic\/claude/],fb:'anthropic/claude-sonnet-4.5',
+  role:'역할: 콘텐츠 편집장. 앞 사람들의 아이디어를 실제로 올릴 수 있는 완성 원고로 바꿉니다(블로그 글 제목·도입부·소제목 구성, 인스타 캡션, 릴스 자막). 브랜드 말투를 지키고, 과장·규정 위반·확인 안 된 사실은 짚어서 고쳐 쓰며, 발언 끝에는 이번 회의에서 바로 쓸 수 있는 결과물 1개를 완성본으로 보여줍니다.'}
 ];
 // 도트 캐릭터 (16x16)
 const PX_BASE={"k": "#24212c", "s": "#f7d2b2", "S": "#e7b08a", "e": "#24212c", "w": "#ffffff", "m": "#c4554d", "p": "#f4a3a0", "g": "#5b6b85"};
-const PX={"research": {"g": ["................", "....kkkkkkkk....", "...khhhhhhhhk...", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "..khsssssssshk..", "..khgegssgeghk..", "..khsggssggshk..", "..khpssmmssphk..", "..hhSssssssShh..", "..hhhkkkkkkhhh..", "....kwwsswwk....", "...kcwwccwwck...", "..kcccwccwccck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#5a3a2a", "c": "#1f4e8c", "C": "#163b6b"}}, "strategy": {"g": ["................", ".....kkkkkk.....", "....khhhhhhk....", "...khhhhhhhhk...", "...khhhhhhssk...", "...kkkssssksk...", "...ksessssesk...", "...ksessssesk...", "...kssskksssk...", "...kSssssssSk...", ".....kkkkkk.....", "....kcwsswck....", "...kccwaawcck...", "..kcccwaawccck..", "..kccccaacccck..", "..kccccaacccck.."], "pal": {"h": "#3a3946", "c": "#c2620c", "C": "#8a4407", "a": "#7a1d1d"}}, "creative": {"g": [".......kk.......", "....kaaaaaak....", "..kaaaaaaaaaak..", "..kkkkkkkkkkkk..", "..khhhhhhhhhhk..", "..khsssssssshk..", "..khsesssssshk..", "..khsessskkshk..", "..khpsmmmmsphk..", "..hhSssssssShh..", "..hhhkkkkkkhhh..", "....kcccccck....", "...kcCccccCck...", "..kccCccccCcck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#3a3946", "a": "#d7263d", "c": "#d7263d", "C": "#9c1426"}}, "social": {"g": ["....kkkkkkkk....", "...kaaaaaaaak...", "..kahhhhhhhhak..", "..kahhhhhhhhak..", ".kaahhhhhhhhaak.", ".kaassssssssaak.", ".kaasessssesaak.", "..khsesssseshk..", "..khpsmmmmsphkh.", "..hhSssssssShhh.", "..hhhkkkkkkhhhh.", "....kcwsswck.hh.", "...kccwccwcck.h.", "..kcccwccwccck..", "..kcccCCCCccck..", "..kcccccccccck.."], "pal": {"h": "#b0703f", "a": "#2f3442", "c": "#17a2a0", "C": "#0f7b79"}}};
+const PX={"research": {"g": ["................", "....kkkkkkkk....", "...khhhhhhhhk...", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "..khsssssssshk..", "..khgegssgeghk..", "..khsggssggshk..", "..khpssmmssphk..", "..hhSssssssShh..", "..hhhkkkkkkhhh..", "....kwwsswwk....", "...kcwwccwwck...", "..kcccwccwccck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#5a3a2a", "c": "#1f4e8c", "C": "#163b6b"}}, "strategy": {"g": ["................", ".....kkkkkk.....", "....khhhhhhk....", "...khhhhhhhhk...", "...khhhhhhssk...", "...kkkssssksk...", "...ksessssesk...", "...ksessssesk...", "...kssskksssk...", "...kSssssssSk...", ".....kkkkkk.....", "....kcwsswck....", "...kccwaawcck...", "..kcccwaawccck..", "..kccccaacccck..", "..kccccaacccck.."], "pal": {"h": "#3a3946", "c": "#c2620c", "C": "#8a4407", "a": "#7a1d1d"}}, "creative": {"g": [".......kk.......", "....kaaaaaak....", "..kaaaaaaaaaak..", "..kkkkkkkkkkkk..", "..khhhhhhhhhhk..", "..khsssssssshk..", "..khsesssssshk..", "..khsessskkshk..", "..khpsmmmmsphk..", "..hhSssssssShh..", "..hhhkkkkkkhhh..", "....kcccccck....", "...kcCccccCck...", "..kccCccccCcck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#3a3946", "a": "#d7263d", "c": "#d7263d", "C": "#9c1426"}}, "social": {"g": ["....kkkkkkkk....", "...kaaaaaaaak...", "..kahhhhhhhhak..", "..kahhhhhhhhak..", ".kaahhhhhhhhaak.", ".kaassssssssaak.", ".kaasessssesaak.", "..khsesssseshk..", "..khpsmmmmsphkh.", "..hhSssssssShhh.", "..hhhkkkkkkhhhh.", "....kcwsswck.hh.", "...kccwccwcck.h.", "..kcccwccwccck..", "..kcccCCCCccck..", "..kcccccccccck.."], "pal": {"h": "#b0703f", "a": "#2f3442", "c": "#17a2a0", "C": "#0f7b79"}}, "editor": {"g": ["......kkkk......", ".....khhhhk.....", "...kkkhhhhkkk...", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "..khhhsssssshk..", "..khsesssseshka.", "..khsesssseshka.", "..khpsmmmmsphk..", "...kSssssssSk...", "....kkkkkkkk....", "....kcwsswck....", "...kcccwwccck...", "..kccCccccCcck..", "..kcccccccccck..", "..kcccccccccck.."], "pal": {"h": "#3b2a24", "c": "#c2603f", "C": "#9a4930", "a": "#d7263d"}}};
 function pxSvg(id,talk){
   const sp=PX[id],pal={...PX_BASE,...sp.pal};let g=sp.g;
   if(talk)g=g.map((r,y)=>y===8?r.slice(0,4)+r.slice(4,12).replace(/[mk]/g,c=>c==='m'?'k':'m')+r.slice(12):r);
@@ -270,13 +272,14 @@ let credit0=false,models=[],cfg=store.get('cfg',{}),busy=false,ctrl=null,log=[],
 
 // header chips
 // 사무실 장면 (viewBox 160x74)
-const DESK={research:22,strategy:61,creative:99,social:138};
+const OW=192;const DESK={research:22,strategy:59,creative:96,social:133,editor:170};
 const pxRects=(id,talk)=>pxSvg(id,talk).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 const R_=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
 const ITEM={
  research:c=>R_(c-14,46,6,2,'#c1121f')+R_(c-13,44,6,2,'#1f4e8c')+R_(c-14,42,5,2,'#e0a10b')+R_(c-14,49,7,1,'#f7f1e6'),
  strategy:c=>R_(c-13,46,3,4,'#ffffff')+R_(c-10,47,1,2,'#ffffff')+R_(c-13,46,3,1,'#6b4a2b')+R_(c-14,49,6,1,'#f7f1e6')+R_(c-13,48,4,1,'#f7f1e6'),
  creative:c=>R_(c-13,46,3,4,'#2a2733')+R_(c-13,43,1,3,'#d7263d')+R_(c-12,44,1,2,'#e0a10b')+R_(c-11,42,1,4,'#14a3a3')+R_(c-9,49,3,1,'#ffe066'),
+ editor:c=>R_(c-14,47,7,3,'#f7f1e6')+R_(c-13,45,6,2,'#ffffff')+R_(c-14,44,7,1,'#e9e2d4')+R_(c-12,46,4,1,'#d7263d')+R_(c-7,48,1,2,'#c2603f'),
  social:c=>R_(c-11,45,1,5,'#2a2733')+R_(c-13,49,5,1,'#2a2733')+R_(c-13,39,5,7,'#2a2733')+R_(c-12,40,3,5,'#8fd3ff')+`<circle cx="${c-10.5}" cy="42.5" r="5" fill="none" stroke="#fffbe6" stroke-width=".9"/>`
 };
 function windowSvg(x){return R_(x-1,5,32,22,'#6b5644')+R_(x,6,30,20,'#a8dcf5')+R_(x,20,6,6,'#86bde0')+R_(x+7,16,5,10,'#86bde0')+R_(x+13,18,7,8,'#86bde0')+R_(x+21,14,4,12,'#86bde0')+R_(x+26,19,4,7,'#86bde0')+R_(x+14.5,6,1,20,'#6b5644')+R_(x,15.5,30,1,'#6b5644')+R_(x-2,26,34,2,'#8a7058')}
@@ -287,15 +290,15 @@ function desk(s){const c=DESK[s.id];return `<g class="emp" id="emp_${s.id}" data
  ${R_(c+5,44,9,6,'#cfd5dd')}${R_(c+9,46,1,1,'#ffffff')}${R_(c+4,49,11,1,'#9aa3ae')}${ITEM[s.id](c)}
  ${R_(c-16,50,32,2,'#e2bf93')}${R_(c-16,52,32,1,'#b98b5d')}${R_(c-15,53,30,11,'#c99a68')}${R_(c-15,63,30,1,'#a87a4c')}${R_(c-16,64,32,2,'#00000022')}
 </g>`}
-$('office').innerHTML=`<svg viewBox="0 0 160 74" shape-rendering="crispEdges" role="img" aria-label="직원들이 책상에 앉아 있는 사무실">
+$('office').innerHTML=`<svg viewBox="0 0 ${OW} 74" shape-rendering="crispEdges" role="img" aria-label="직원들이 책상에 앉아 있는 사무실">
  <defs><pattern id="fl" width="16" height="8" patternUnits="userSpaceOnUse">${R_(0,0,16,8,'#b07c50')}${R_(0,3,16,1,'#9a6a42')}${R_(0,7,16,1,'#9a6a42')}${R_(6,0,1,3,'#9a6a42')}${R_(13,4,1,3,'#9a6a42')}</pattern></defs>
- ${R_(0,0,160,38,'#e8dcc8')}${R_(0,30,160,8,'#dccdb3')}${R_(0,38,160,2,'#8f7a5f')}<rect x="0" y="40" width="160" height="34" fill="url(#fl)"/>
- ${windowSvg(9)}${windowSvg(121)}
- ${R_(55,6,50,12,'#2a2733')}${R_(56,7,48,10,'#3a3646')}<text id="signText" x="80" y="13.6" text-anchor="middle" font-size="4.2" font-weight="800" fill="#ffffff" font-family="Pretendard,sans-serif">AI 마케팅 컴퍼니</text>
- <circle cx="80" cy="26" r="4" fill="#ffffff" stroke="#2a2733" stroke-width=".8"/>${R_(79.6,23.2,.8,3,'#2a2733')}${R_(79.6,25.6,2.4,.8,'#2a2733')}
- ${plant(1)}${plant(151)}
+ ${R_(0,0,OW,38,'#e8dcc8')}${R_(0,30,OW,8,'#dccdb3')}${R_(0,38,OW,2,'#8f7a5f')}<rect x="0" y="40" width="${OW}" height="34" fill="url(#fl)"/>
+ ${windowSvg(12)}${windowSvg(150)}
+ ${R_(71,6,50,12,'#2a2733')}${R_(72,7,48,10,'#3a3646')}<text id="signText" x="96" y="13.6" text-anchor="middle" font-size="4" font-weight="800" fill="#ffffff" font-family="Pretendard,sans-serif">AI 마케팅 컴퍼니</text>
+ <circle cx="96" cy="26" r="4" fill="#ffffff" stroke="#2a2733" stroke-width=".8"/>${R_(95.6,23.2,.8,3,'#2a2733')}${R_(95.6,25.6,2.4,.8,'#2a2733')}
+ ${plant(1)}${plant(OW-9)}
  ${STAFF.map(desk).join('')}
-</svg>`+STAFF.map(s=>`<div class="tag" style="left:${DESK[s.id]/1.6}%;top:${57.5/0.74}%">${esc(s.name)}<small>${esc(s.title)}</small></div><div class="bub" id="bub_${s.id}" style="left:${DESK[s.id]/1.6}%;top:${34/0.74}%"></div>`).join('');
+</svg>`+STAFF.map(s=>`<div class="tag" style="left:${DESK[s.id]/OW*100}%;top:${57.5/0.74}%">${esc(s.name)}<small>${esc(s.title)}</small></div><div class="bub" id="bub_${s.id}" style="left:${DESK[s.id]/OW*100}%;top:${34/0.74}%"></div>`).join('');
 const plain=t=>String(t||'').replace(/[#*_>`|\[\]-]+/g,' ').replace(/\s+/g,' ').trim();
 const bubT={};
 function say(id,t,ms){const b=$('bub_'+id);if(!b)return;const x=plain(t);b.textContent=x.length>70?'…'+x.slice(-70):x;b.classList.toggle('on',!!x);clearTimeout(bubT[id]);if(ms)bubT[id]=setTimeout(()=>b.classList.remove('on'),ms)}
