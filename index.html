@@ -425,8 +425,9 @@ $('company').addEventListener('input',syncName);
 
 // model list
 function autoPick(){
+  if(!cfg.pickV2){cfg.pickV2=true;STAFF.forEach(s=>{const el=$('m_'+s.id);if(prov(s.id)!=='gm'&&el&&(/:/.test(el.value)||/^openai\/.*-pro\b/.test(el.value)))el.value=''})}
   STAFF.forEach(s=>{const el=$('m_'+s.id);if(el.value||prov(s.id)==='gm')return;
-    let id='';for(const re of s.pick){const m=models.find(m=>re.test(m.id));if(m){id=m.id;break}}
+    let id='';const ok=models.filter(m=>!m.id.includes(':')&&!/^openai\/.*-pro\b/.test(m.id));for(const re of s.pick){const m=ok.find(m=>re.test(m.id));if(m){id=m.id;break}}
     el.value=id||s.fb;});
   const miss=STAFF.filter(s=>!$('m_'+s.id).value).map(s=>s.ai);
   $('modelStatus').textContent=`모델 ${models.length}개를 불러와 최신 모델로 자동 배정했어요.`+(miss.length?` ${miss.join(', ')}는 찾지 못해서 직접 입력이 필요해요.`:'');
@@ -458,7 +459,7 @@ function setBusy(v){busy=v;if(!v)setTimeout(drawUse,50);$('start').disabled=v;$(
 async function chat(model,messages,onText,web){
   const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctrl.signal,
     headers:{'Authorization':'Bearer '+$('key').value.trim(),'Content-Type':'application/json','X-Title':'AI Marketing Company'},
-    body:JSON.stringify({model,messages,stream:true,usage:{include:true},...(web?{plugins:[{id:'web',max_results:5}]}:{})})});
+    body:JSON.stringify({model,messages,stream:true,usage:{include:true},reasoning:{effort:'low',exclude:true},...(web?{plugins:[{id:'web',max_results:5}]}:{})})});
   if(!r.ok){let t='';try{t=(await r.json()).error?.message}catch(e){}
     const hint={401:'API 키를 확인해 주세요.',402:'OpenRouter 크레딧이 부족해요.',404:'모델 ID를 찾을 수 없어요.',429:'요청이 많아요. 잠시 후 다시.'}[r.status]||'';
     throw new Error(`${r.status} ${hint} ${t||''}`)}
@@ -466,10 +467,10 @@ async function chat(model,messages,onText,web){
   while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
     let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
       if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;
-      try{const j=JSON.parse(d);const c=j.choices?.[0]?.delta?.content;if(c){out.text+=c;onText(out.text)}
+      try{const j=JSON.parse(d);if(j.error)throw new Error(j.error.message||'모델 오류');const c=j.choices?.[0]?.delta?.content;if(c){out.text+=c;onText(out.text)}else if(!out.text&&!out.th&&(j.choices?.[0]?.delta?.reasoning||j.choices?.[0]?.delta?.reasoning_details)){out.th=1;onText('_(생각 정리 중…)_')}
         if(Array.isArray(j.citations))out.sources=j.citations;
         const an=j.choices?.[0]?.delta?.annotations;if(Array.isArray(an))an.forEach(a=>{const u=a.url_citation?.url;if(u&&!out.sources.includes(u))out.sources.push(u)});
-        if(j.usage?.cost)out.cost=j.usage.cost;}catch(e){}}}
+        if(j.usage?.cost)out.cost=j.usage.cost;}catch(e){if(!(e instanceof SyntaxError))throw e}}}
   return out;
 }
 // 레퍼런스 릴스 분석 (Gemini 직접)
@@ -604,7 +605,7 @@ function initFb(){
       if(!s.secV2){cfg.secretary='editor';cfg.secV2=true;setTimeout(pushCfg,0)}
       if(s.company)$('company').value=s.company;$('secretary').value=cfg.secretary||'editor';
       if(!Array.isArray(s.brands)){cfg.brands=lb;cfg.brand=lbc;cfg.brandsSeeded=true;if(s.brief&&cfg.brands[0]&&!cfg.brands[0].brief)cfg.brands[0].brief=s.brief;pushCfg()}if(!s.travelV2){cfg.travelV2=false;migrateTravel();setTimeout(pushCfg,0)}if(!s.travelV3){cfg.travelV3=false;migrateTravel3();setTimeout(pushCfg,0)}if(!s.travelV4){cfg.travelV4=false;migrateTravel4();setTimeout(pushCfg,0)}showBrand();
-      STAFF.forEach(x=>{const c=s.staff?.[x.id];if(c){$('on_'+x.id).checked=c.on!==false;if(c.model)$('m_'+x.id).value=c.model;$('b_'+x.id).value=c.budget||'';if(c.prov){$('p_'+x.id).value=c.prov;$('m_'+x.id).setAttribute('list',c.prov==='gm'?'glist':'mlist')}if(c.web!=null)$('w_'+x.id).checked=c.web}});syncName();drawUse()}).catch(e=>syncMsg('설정 불러오기 실패: '+e.message));
+      STAFF.forEach(x=>{const c=s.staff?.[x.id];if(c){$('on_'+x.id).checked=c.on!==false;if(c.model)$('m_'+x.id).value=c.model;$('b_'+x.id).value=c.budget||'';if(c.prov){$('p_'+x.id).value=c.prov;$('m_'+x.id).setAttribute('list',c.prov==='gm'?'glist':'mlist')}if(c.web!=null)$('w_'+x.id).checked=c.web}});STAFF.forEach(x=>{const el=$('m_'+x.id);if(prov(x.id)!=='gm'&&/:batch|^openai\/.*-pro\b/.test(el.value)){el.value='';if(models.length)autoPick();else el.value=x.fb}});saveCfg();syncName();drawUse()}).catch(e=>syncMsg('설정 불러오기 실패: '+e.message));
     // 이 기기에만 있던 기록을 올리기
     store.get('hist',[]).forEach(h=>ref.collection('meetings').doc(String(h.id)).set(h).catch(()=>{}));
     unsub=ref.collection('meetings').orderBy('id','desc').limit(50).onSnapshot(q=>{
