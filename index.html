@@ -50,6 +50,10 @@ label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 @keyframes zz{50%{transform:translateY(-2px)}}
 .bub.rest{background:#eceaf2;color:#5b5466}.bub.rest::after{background:#eceaf2}
 .use{font-size:13px;color:var(--mute);margin-top:4px}
+.brands{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px;align-items:center}
+.brands button{min-height:38px;padding:6px 14px;font-size:14px}
+.brands button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);margin-right:6px}
 .use b{color:var(--ink)}
 .bud{display:flex;gap:8px;align-items:center;margin-top:8px}.bud input{width:110px}
 .emp:hover .chair,.emp:focus-visible .chair{fill:#4d5566}
@@ -112,10 +116,13 @@ aside h2{font-size:20px}
   </section>
 
   <section>
-    <h2>클라이언트 브리프</h2>
-    <label for="brief">브랜드·상품·타깃·예산·제약</label>
+    <h2>브랜드 브리프</h2>
+    <label for="bname">브랜드 이름</label>
+    <input id="bname" placeholder="예: 리빙">
+    <label for="brief">상품·타깃·채널·수익화·금지사항</label>
     <textarea id="brief" rows="6" placeholder="예: 강남 성형외과, 리프팅 시술 홍보. 타깃 35~50대 여성. 월 광고비 300만 원. 인스타·네이버 블로그 위주."></textarea>
     <div class="check"><input type="checkbox" id="regulated" checked><span>의료·건기식 광고 규정 지키며 제안하기</span></div>
+    <div class="bar"><button id="addBrand" class="ghost">브랜드 추가</button><button id="delBrand" class="ghost">이 브랜드 삭제</button></div>
   </section>
 
   <section>
@@ -166,6 +173,7 @@ aside h2{font-size:20px}
 <section class="room">
   <div class="agenda" style="margin-top:0">
     <h2>대표 지시</h2>
+    <div class="brands" id="brands" role="group" aria-label="브랜드 선택"></div>
     <label for="topic">오늘의 안건</label>
     <textarea id="topic" rows="3" placeholder="예: 다음 달 리프팅 이벤트 캠페인 컨셉과 인스타 릴스 3편 기획"></textarea>
     <div class="presets" id="presets"></div>
@@ -253,7 +261,9 @@ const PRESETS=[
  ['릴스 기획','인스타 릴스 3편을 기획해 주세요. 훅, 장면, 자막, CTA까지.'],
  ['메타 광고 소재','메타(인스타·페북) 광고 소재 5개와 타깃 설정, 테스트 순서를 정해 주세요.'],
  ['콘텐츠 캘린더','다음 4주 블로그·인스타 콘텐츠 캘린더를 짜 주세요.'],
- ['경쟁사 분석','주요 경쟁사 3곳의 마케팅을 비교하고 우리가 파고들 틈을 찾아 주세요.']
+ ['경쟁사 분석','주요 경쟁사 3곳의 마케팅을 비교하고 우리가 파고들 틈을 찾아 주세요.'],
+ ['브랜드 런칭','이 브랜드의 첫 회의입니다. ① 브랜드 이름 후보 5개와 최종 추천 1개(이유 포함) ② 핵심 타깃 2~3개를 구체적인 사람으로(나이·상황·고민·검색할 말) ③ 채널별 역할과 발행 주기 ④ 수익화 방법과 우선순위 ⑤ 첫 달 콘텐츠 30개 목록을 정해 주세요. 30개 목록은 표로: 번호 | 제목 | 채널 | 형식(릴스·글·카드뉴스) | 타깃 | 수익 연결(어떤 링크) | 발행 주차.'],
+ ['월간 콘텐츠 30','다음 달 콘텐츠 30개를 정해 주세요. 표로: 번호 | 제목 | 채널 | 형식 | 타깃 | 수익 연결 | 발행 주차. 계절 이슈와 검색량이 오를 주제를 우선으로.']
 ];
 
 let credit0=false,models=[],cfg=store.get('cfg',{}),busy=false,ctrl=null,log=[],minutes='',spent=0,current=null;
@@ -312,11 +322,23 @@ $('presets').onclick=e=>{const b=e.target.closest('button');if(b)$('topic').valu
 const k=store.get('key','');if(k){$('key').value=k;$('saveKey').checked=true}
 const gk=store.get('gkey','');if(gk){$('gkey').value=gk;$('saveKey').checked=true}
 if(cfg.company){$('company').value=cfg.company}
-if(cfg.brief)$('brief').value=cfg.brief;
-if(cfg.regulated===false)$('regulated').checked=false;
+// 브랜드: 브랜드마다 브리프와 규정 체크를 따로 가진다
+if(!Array.isArray(cfg.brands)||!cfg.brands.length){cfg.brands=[{id:'b0',name:'기본',brief:cfg.brief||'',reg:cfg.regulated!==false}];cfg.brand='b0'}
+if(!cfg.brandsSeeded){[['living','리빙',"브랜드: 이름은 첫 회의에서 정하기\n분야: 리빙·살림 — 좁은 집, 바쁜 맞벌이 가정의 살림 문제를 해결해 주는 계정\n운영자: 워킹맘. 직접 써 보고 고르는 사람의 시선, 과장 없이 솔직한 말투\n주력 채널: 인스타그램 릴스 주 3회(자동 게시), 네이버 클립(영상 받아서 직접 업로드)\n보조 채널: 블로그(비교·정리 글)\n수익화: 쿠팡파트너스(대가성 문구는 반드시 첫 줄), 네이버 쇼핑커넥트\n콘텐츠 원칙: 후기보다 '문제 해결'(결로, 수납, 대청소, 이사 등), 계절 이슈는 한 달 앞서 준비\n금지: 써 보지 않은 제품의 가짜 사용 후기, 효능 과장, '최저가' 단정\n예산: 광고비 0원, 콘텐츠는 AI로 제작하고 직접 촬영은 최소화"],['travel','여행',"브랜드: 이름은 첫 회의에서 정하기\n분야: 여행 — 국내·근거리 해외 가족여행 정보\n운영자: 워킹맘. 가족과 함께 떠나는 현실적인 일정·비용 관점\n주력 채널: Blogger 블로그(자동 발행, 애드센스), 네이버 블로그(초안 받아서 직접 예약 발행)\n보조 채널: 인스타그램\n수익화: 숙소·투어·eSIM·여행자보험 제휴 링크(마이리얼트립, 클룩, 아고다 등), 애드센스, 여행 준비물은 쿠팡파트너스\n콘텐츠 원칙: 안 가 본 곳은 '정보형'(일정표, 총비용, 예약 팁, 비교)으로만 쓰고, 실제로 다녀온 여행은 따로 경험 글로 쓰기\n금지: 가짜 방문 후기, 확인 안 된 가격·운영시간 단정(모르면 '확인 필요' 표시)\n연결: 리빙 계정과 '여행 준비물·짐 싸기' 주제로 서로 손님 보내기"]].forEach(([id,name,brief])=>{if(!cfg.brands.some(b=>b.id===id))cfg.brands.push({id,name,brief,reg:false})});cfg.brandsSeeded=true}
+const curBrand=()=>cfg.brands.find(b=>b.id===cfg.brand)||cfg.brands[0];
+function showBrand(){const b=curBrand();cfg.brand=b.id;$('bname').value=b.name;$('brief').value=b.brief||'';$('regulated').checked=b.reg!==false;
+  $('brands').innerHTML='<span class="small">브랜드</span>'+cfg.brands.map(x=>`<button class="ghost" data-b="${esc(x.id)}" aria-pressed="${x.id===b.id}">${esc(x.name||'이름 없음')}</button>`).join('');
+  $('delBrand').disabled=cfg.brands.length<2}
+$('brands').onclick=e=>{const t=e.target.closest('button');if(!t||busy)return;cfg.brand=t.dataset.b;showBrand();saveCfg();pushCfg()};
+$('addBrand').onclick=()=>{const id='b'+Date.now();cfg.brands.push({id,name:'새 브랜드',brief:'',reg:false});cfg.brand=id;showBrand();saveCfg();pushCfg();$('bname').focus();$('bname').select()};
+$('delBrand').onclick=()=>{if(cfg.brands.length<2)return;const b=curBrand();const t=$('delBrand');
+  if(t.dataset.sure!==b.id){t.dataset.sure=b.id;t.textContent=`'${b.name}' 정말 삭제할까요? 한 번 더 누르세요`;setTimeout(()=>{t.dataset.sure='';t.textContent='이 브랜드 삭제'},4000);return}
+  cfg.brands=cfg.brands.filter(x=>x.id!==b.id);cfg.brand=cfg.brands[0].id;t.dataset.sure='';t.textContent='이 브랜드 삭제';showBrand();saveCfg();pushCfg()};
+showBrand();
 const syncName=()=>{$('coName').textContent=$('company').value||'AI 마케팅 컴퍼니';$('signText').textContent=$('coName').textContent;document.title=$('coName').textContent+' 회의실'};syncName();
 function saveCfg(){
-  cfg.company=$('company').value;cfg.brief=$('brief').value;cfg.regulated=$('regulated').checked;cfg.secretary=$('secretary').value;
+  cfg.company=$('company').value;cfg.secretary=$('secretary').value;
+  {const b=cfg.brands&&cfg.brands.find(x=>x.id===cfg.brand);if(b){b.name=$('bname').value.trim()||'이름 없음';b.brief=$('brief').value;b.reg=$('regulated').checked}}
   cfg.staff=Object.fromEntries(STAFF.map(s=>[s.id,{on:$('on_'+s.id).checked,model:$('m_'+s.id).value.trim(),budget:parseFloat($('b_'+s.id).value)||0,prov:$('p_'+s.id).value,web:$('w_'+s.id).checked}]));
   store.set('cfg',cfg);
   if($('saveKey').checked){store.set('key',$('key').value.trim());store.set('gkey',$('gkey').value.trim())}else{store.del('key');store.del('gkey')}
@@ -359,6 +381,7 @@ function drawUse(){STAFF.forEach(s=>{const b=budgetOf(s.id),u=used(s.id),el=$('u
   const g=$('emp_'+s.id);if(g)g.classList.toggle('rest',resting(s.id));
   const bb=$('bub_'+s.id);if(bb){if(resting(s.id)&&!busy){bb.classList.add('rest');say(s.id,quotaOut(s.id)?'오늘 쓸 수 있는 양을 다 써서 쉬어요. 내일 봬요!':'이번 달 예산을 다 써서 쉬는 중이에요. 다음 달에 봬요!')}else if(bb.classList.contains('rest')){bb.classList.remove('rest','on')}}})}
 document.querySelector('aside').addEventListener('change',saveCfg);
+document.querySelector('aside').addEventListener('change',e=>{if(e.target.id==='bname')showBrand()});
 document.querySelector('aside').addEventListener('change',e=>{if(/^b_/.test(e.target.id))drawUse()});
 $('company').addEventListener('input',syncName);
 
@@ -430,7 +453,7 @@ async function chatGemini(model,messages,onText,web){
   return out;
 }
 function callAI(s,model,messages,onText){const web=$('w_'+s.id)?.checked;return prov(s.id)==='gm'?chatGemini(model,messages,onText,web):chat(model,messages,onText,web)}
-function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n당신의 이름은 ${s.name}입니다. 다른 팀장도 이름으로 부릅니다(${STAFF.map(x=>x.name+' '+x.title).join(', ')}).\n${s.role}\n성격: ${s.tone}\n\n회사: ${$('company').value}\n클라이언트 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}`}
+function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n당신의 이름은 ${s.name}입니다. 다른 팀장도 이름으로 부릅니다(${STAFF.map(x=>x.name+' '+x.title).join(', ')}).\n${s.role}\n성격: ${s.tone}\n\n회사: ${$('company').value}\n오늘 다루는 브랜드: ${curBrand().name}\n브랜드 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}`}
 
 async function speak(s,round,total){
   const model=$('m_'+s.id).value.trim();
@@ -460,7 +483,7 @@ $('start').onclick=async()=>{
   if(!$('topic').value.trim()){alertBox('안건을 적어 주세요.');return}
   if(!STAFF.some(s=>$('on_'+s.id).checked&&!resting(s.id))){alertBox('일할 수 있는 팀장이 없어요. 참석이나 예산을 확인해 주세요.');return}
   credit0=false;
-  log=[];minutes='';spent=0;current={id:Date.now(),date:new Date().toLocaleString('ko-KR'),topic:$('topic').value.trim()};
+  log=[];minutes='';spent=0;current={id:Date.now(),date:new Date().toLocaleString('ko-KR'),topic:$('topic').value.trim(),brand:curBrand().name};
   $('log').innerHTML='';$('logWrap').hidden=false;$('ceoBox').hidden=true;showMeta();hush();
   const e={who:'ceo',text:`오늘 안건: ${current.topic}`};log.push(e);bubble(e);
   ctrl=new AbortController();setBusy(true);
@@ -480,7 +503,7 @@ $('wrap').onclick=async()=>{
   $('log').appendChild(box);const b=box.querySelector('.body');box.scrollIntoView({behavior:'smooth'});
   ctrl=new AbortController();setBusy(true);setState(s.id,'write');
   try{const o=await callAI(s,model,[{role:'system',content:`당신은 마케팅 에이전시의 회의록 담당 ${s.name}입니다.`+' 한국어로, 군더더기 없이 씁니다. 회의에 없던 내용은 지어내지 않습니다.'},
-    {role:'user',content:`안건: ${current?.topic}\n\n[회의 전문]\n${transcript()}\n\n아래 형식으로 회의록을 써 주세요.\n## 결론 (3줄 이내)\n## 최종 채택안\n## 실행 계획 (표: 할 일 | 담당 팀장 | 기한 | 산출물)\n## 남은 이견·확인 필요 사항\n## 규정·리스크 체크`}],
+    {role:'user',content:`안건: ${current?.topic}\n\n[회의 전문]\n${transcript()}\n\n아래 형식으로 회의록을 써 주세요.\n## 결론 (3줄 이내)\n## 최종 채택안\n## 실행 계획 (표: 할 일 | 담당 팀장 | 기한 | 산출물)\n## 남은 이견·확인 필요 사항\n## 규정·리스크 체크\n회의에서 콘텐츠 목록이나 이름 후보가 나왔다면 '## 콘텐츠 목록' 같은 별도 섹션에 표로 빠짐없이(개수 그대로) 옮겨 주세요.`}],
     x=>{minutes=x;b.innerHTML=md(x)});say(s.id,'회의록 다 정리했어요!',3000);setState(null);minutes=o.text;spent+=o.cost;addUse(s.id,o.cost)}
   catch(err){b.innerHTML=`<span class="err">오류: ${esc(err.message)}</span>`}
   b.classList.remove('typing');b.innerHTML=md(minutes)||b.innerHTML;setBusy(false);showMeta();saveHist();
@@ -506,9 +529,9 @@ function initFb(){
     syncMsg(`${u.email} 계정과 동기화 중이에요.`);
     const ref=db.collection('users').doc(u.uid);
     ref.collection('settings').doc('main').get().then(d=>{const s=d.data();if(!s)return pushCfg();
-      const lu=cfg.usage;cfg={...cfg,...s};if(lu&&s.usage&&lu.m===s.usage.m)Object.keys(lu.u).forEach(k=>cfg.usage.u[k]=Math.max(lu.u[k],cfg.usage.u[k]||0));else if(lu&&(!s.usage||lu.m>s.usage.m))cfg.usage=lu;store.set('cfg',cfg);
-      if(s.company)$('company').value=s.company;if(s.brief!=null)$('brief').value=s.brief;
-      $('regulated').checked=s.regulated!==false;if(s.secretary)$('secretary').value=s.secretary;
+      const lu=cfg.usage,lb=cfg.brands,lbc=cfg.brand;cfg={...cfg,...s};if(lu&&s.usage&&lu.m===s.usage.m)Object.keys(lu.u).forEach(k=>cfg.usage.u[k]=Math.max(lu.u[k],cfg.usage.u[k]||0));else if(lu&&(!s.usage||lu.m>s.usage.m))cfg.usage=lu;store.set('cfg',cfg);
+      if(s.company)$('company').value=s.company;if(s.secretary)$('secretary').value=s.secretary;
+      if(!Array.isArray(s.brands)){cfg.brands=lb;cfg.brand=lbc;cfg.brandsSeeded=true;if(s.brief&&cfg.brands[0]&&!cfg.brands[0].brief)cfg.brands[0].brief=s.brief;pushCfg()}showBrand();
       STAFF.forEach(x=>{const c=s.staff?.[x.id];if(c){$('on_'+x.id).checked=c.on!==false;if(c.model)$('m_'+x.id).value=c.model;$('b_'+x.id).value=c.budget||'';if(c.prov){$('p_'+x.id).value=c.prov;$('m_'+x.id).setAttribute('list',c.prov==='gm'?'glist':'mlist')}if(c.web!=null)$('w_'+x.id).checked=c.web}});syncName();drawUse()}).catch(e=>syncMsg('설정 불러오기 실패: '+e.message));
     // 이 기기에만 있던 기록을 올리기
     store.get('hist',[]).forEach(h=>ref.collection('meetings').doc(String(h.id)).set(h).catch(()=>{}));
@@ -518,8 +541,8 @@ function initFb(){
       store.set('hist',merged);drawHist()},e=>syncMsg('기록 동기화 오류: '+e.message));
   });
 }
-function pushCfg(){if(!user||!db)return;const {company,brief,regulated,secretary,staff,usage:us,quota}=cfg;
-  db.collection('users').doc(user.uid).collection('settings').doc('main').set(JSON.parse(JSON.stringify({company,brief,regulated,secretary,staff,usage:us||null,quota:quota||null}))).catch(()=>{})}
+function pushCfg(){if(!user||!db)return;const {company,secretary,staff,usage:us,quota,brands,brand,brandsSeeded}=cfg;
+  db.collection('users').doc(user.uid).collection('settings').doc('main').set(JSON.parse(JSON.stringify({company,secretary,staff,usage:us||null,quota:quota||null,brands:brands||null,brand:brand||null,brandsSeeded:!!brandsSeeded}))).catch(()=>{})}
 function pushMeeting(m){if(!user||!db)return;db.collection('users').doc(user.uid).collection('meetings').doc(String(m.id)).set(JSON.parse(JSON.stringify(m))).catch(e=>syncMsg('저장 실패: '+e.message))}
 $('fbSave').onclick=()=>{const c=parseCfg($('fbcfg').value);if(!c){syncMsg('apiKey와 projectId가 들어간 설정을 붙여넣어 주세요.');return}store.set('fbcfg',c);initFb()};
 $('login').onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>syncMsg('로그인 실패: '+(e.code==='auth/unauthorized-domain'?'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가해 주세요.':e.message)));
@@ -528,7 +551,7 @@ document.querySelector('aside').addEventListener('change',e=>{if(!e.target.close
 
 // history
 function saveHist(){if(!current)return;const m={...current,log,minutes,spent};const h=store.get('hist',[]).filter(x=>x.id!==current.id);h.unshift(m);store.set('hist',h.slice(0,50));drawHist();pushMeeting(m)}
-function drawHist(){const h=store.get('hist',[]);$('history').innerHTML=h.length?h.map((x,i)=>`<button class="ghost" data-i="${i}">${esc(x.topic.slice(0,34))}<br><span class="small">${esc(x.date)}</span></button>`).join(''):'<p class="small">아직 없어요.</p>'}
+function drawHist(){const h=store.get('hist',[]);$('history').innerHTML=h.length?h.map((x,i)=>`<button class="ghost" data-i="${i}">${x.brand?`<span class="btag">${esc(x.brand)}</span>`:''}${esc(x.topic.slice(0,34))}<br><span class="small">${esc(x.date)}</span></button>`).join(''):'<p class="small">아직 없어요.</p>'}
 $('history').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=store.get('hist',[])[b.dataset.i];if(!x)return;
   current=x;log=x.log;minutes=x.minutes||'';spent=x.spent||0;$('topic').value=x.topic;$('log').innerHTML='';log.forEach(bubble);
   if(minutes){const m=document.createElement('div');m.className='minutes';m.innerHTML=`<h3>회의록</h3><div class="body">${md(minutes)}</div>`;$('log').appendChild(m)}
