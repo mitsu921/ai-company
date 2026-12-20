@@ -128,6 +128,8 @@ aside h2{font-size:20px}
     <input id="bname" placeholder="예: 리빙">
     <label for="brief">상품·타깃·채널·수익화·금지사항</label>
     <textarea id="brief" rows="6" placeholder="예: 강남 성형외과, 리프팅 시술 홍보. 타깃 35~50대 여성. 월 광고비 300만 원. 인스타·네이버 블로그 위주."></textarea>
+    <label for="bvoice">내 말투 예시 (직접 쓴 글 2~3문단)</label>
+    <textarea id="bvoice" rows="4" placeholder="내가 직접 쓴 블로그 글이나 SNS 글을 붙여넣으면, 원고를 이 말투로 써요. 내용은 베끼지 않아요."></textarea>
     <div class="check"><input type="checkbox" id="regulated" checked><span>의료·건기식 광고 규정 지키며 제안하기</span></div>
     <div class="bar"><button id="addBrand" class="ghost">브랜드 추가</button><button id="delBrand" class="ghost">이 브랜드 삭제</button></div>
   </section>
@@ -271,6 +273,9 @@ function pxSvg(id,talk){
 const tint=c=>`color-mix(in srgb,${c} 22%,#fff)`;
 const ava=s=>`<div class="av sp" style="background:${tint(s.color)}">${pxSvg(s.id)}<div class="t">${pxSvg(s.id,1)}</div></div>`;
 
+const WRITE_RULES="[사람이 쓴 것 같은 글 규칙 — 완성 원고를 쓸 때 반드시 지키기]\n- 말투: 해요체 기본, 가끔 짧은 혼잣말(\"솔직히 이건 좀 아쉬웠어요\"). 브랜드 말투 예시가 있으면 그 리듬과 단어 습관을 따르되 내용은 베끼지 않기\n- 문장 길이를 섞기: 긴 문장 뒤에 아주 짧은 문장. 모든 문단을 같은 길이로 쓰지 않기, 한 문단 2~4줄\n- 쓰지 말 것: \"~에 대해 알아보겠습니다\", \"결론적으로\", \"다양한\", \"완벽한\", \"최고의\", \"놓치지 마세요\", \"~하는 것이 중요합니다\", 문단마다 이모지, 느낌표 남발, 모든 내용을 번호 목록으로 쪼개기\n- 구체적으로: 숫자(가격·인원·시간·거리), 장면 묘사, 아쉬운 점도 한 가지는 꼭 쓰기\n- 확인 안 된 가격·운영시간·시설은 단정하지 말고 '(예약 전 확인 필요)' 표시\n- 가 본 척 하지 않기: 직접 경험이 필요한 자리에는 [내 경험 한 줄: …] 칸을 비워 두어 운영자가 직접 채우게 하기";
+const NAVER_RULES="[네이버 노출 규칙]\n- 제목: 사람들이 실제로 검색할 말을 앞쪽에(예: '아이랑 가평 수영장 숙소'), 30자 안팎, 과장·낚시 금지\n- 첫 줄: 대가성 문구(제휴 링크가 있을 때), 이어서 도입 3~4줄은 독자의 상황 공감으로 시작\n- 소제목 4~6개, 소제목마다 사진 자리 [사진: 무엇을 보여줄지]와 짧은 문단\n- 표 1개(가격대·최대 인원·주차·체크인/아웃·아이 편의시설 등)\n- 제휴 링크는 글 하나에 최대 2개(숙소 1 + 준비물 1), 위치는 [숙소 링크] [쿠팡 준비물 링크]로 표시\n- 지도 첨부 자리 [지도] 표시, 태그 8개, 같은 주제의 클립과 서로 연결";
+
 const PRESETS=[
  ['캠페인 기획','다음 달 캠페인의 목표, 핵심 메시지, 채널별 실행안과 예산 배분을 정해 주세요.'],
  ['카피 회의','메인 헤드카피와 서브카피 후보를 뽑고 최종 1안을 골라 주세요.'],
@@ -280,6 +285,7 @@ const PRESETS=[
  ['경쟁사 분석','주요 경쟁사 3곳의 마케팅을 비교하고 우리가 파고들 틈을 찾아 주세요.'],
  ['브랜드 런칭','이 브랜드의 첫 회의입니다. ① 브랜드 이름 후보 5개와 최종 추천 1개(이유 포함) ② 핵심 타깃 2~3개를 구체적인 사람으로(나이·상황·고민·검색할 말) ③ 채널별 역할과 발행 주기 ④ 수익화 방법과 우선순위 ⑤ 첫 달 콘텐츠 30개 목록을 정해 주세요. 30개 목록은 표로: 번호 | 제목 | 채널 | 형식(릴스·글·카드뉴스) | 타깃 | 수익 연결(어떤 링크) | 발행 주차.'],
  ['릴스 제작','첨부한 레퍼런스 릴스 분석을 참고해서(구조와 공식만 가져오고, 장면·대사·음악은 베끼지 말고) 이 브랜드의 릴스 1편(15~25초)을 기획해 주세요. 마지막 발언자 윤슬은 완성본으로 정리해 주세요: ① 장면표(번호 | 시작~끝 초 | 화면 설명 | 화면 자막 | 나레이션 | 효과음·음악 느낌) ② 장면별 AI 영상 생성 프롬프트(영어, 9:16 세로, 피사체·동작·카메라 움직임·조명·분위기 포함, 실존 인물·브랜드 로고 금지) ③ 인스타 캡션(첫 줄은 대가성 문구 자리) ④ 해시태그 5개. 레퍼런스가 없으면 이 브랜드에서 잘 될 만한 릴스 구조를 직접 정해서 같은 형식으로 만들어 주세요.'],
+ ['주간 네이버 원고','이번 주 네이버 블로그 글 5편과, 각 글과 짝이 되는 네이버 클립 설명을 만들어 주세요. 앞사람들은 주제 5개(검색 수요·계절·수익 연결 근거 포함)를 정하고 다듬어 주세요. 윤슬은 첫 바퀴에서는 방향만 짧게 말하고, 마지막 바퀴에서 5편을 완성 원고로 써 주세요. 글마다: 제목 / 첫 줄 대가성 문구 / 도입 / 소제목별 본문과 [사진] 자리 / 표 1개 / [숙소 링크]·[쿠팡 준비물 링크] 위치 / [내 경험 한 줄] 칸 2곳 / 마무리 / 태그 8개 / 짝이 되는 클립 설명 2줄과 클립 첫 3초 자막 / 추천 예약 발행 요일·시간. 사람이 쓴 것처럼 자연스럽게, 네이버 노출 규칙을 지켜서.'],
  ['월간 콘텐츠 30','다음 달 콘텐츠 30개를 정해 주세요. 표로: 번호 | 제목 | 채널 | 형식 | 타깃 | 수익 연결 | 발행 주차. 계절 이슈와 검색량이 오를 주제를 우선으로.']
 ];
 
@@ -350,7 +356,7 @@ function migrateTravel3(){if(cfg.travelV3)return false;cfg.travelV3=true;const t
   if((t.brief||'').includes("수익화: 숙소 예약 앱 제휴 링크, 투어·eSIM·여행자보험 제휴, 애드센스, 여행 준비물은 쿠팡파트너스"))t.brief=t.brief.replace("수익화: 숙소 예약 앱 제휴 링크, 투어·eSIM·여행자보험 제휴, 애드센스, 여행 준비물은 쿠팡파트너스","수익화 (우선순위):\n- 숙소: 국내는 여기어때 마케팅 파트너(국내 숙소 약 6%)와 쿠팡 여행, 해외는 아고다(블로그 필요), 투어·티켓은 마이리얼트립\n- 릴스·글마다 '숙소 링크 + 쿠팡 준비물 링크'를 짝으로 걸기 (쿠팡은 24시간 안의 모든 구매가 실적)\n- 네이버 클립 크리에이터 활동비, 블로그 애드센스\n- 팔로워 1만 이후: 숙소 협찬·원고료(이때는 직접 다녀온 영상), 공동구매\n- 나중에: 가족여행 숙소 정리 자료(PDF·노션) 판매");else if(!(t.brief||'').includes('수익화 (우선순위)'))t.brief=(t.brief||'')+'\n\n'+"수익화 (우선순위):\n- 숙소: 국내는 여기어때 마케팅 파트너(국내 숙소 약 6%)와 쿠팡 여행, 해외는 아고다(블로그 필요), 투어·티켓은 마이리얼트립\n- 릴스·글마다 '숙소 링크 + 쿠팡 준비물 링크'를 짝으로 걸기 (쿠팡은 24시간 안의 모든 구매가 실적)\n- 네이버 클립 크리에이터 활동비, 블로그 애드센스\n- 팔로워 1만 이후: 숙소 협찬·원고료(이때는 직접 다녀온 영상), 공동구매\n- 나중에: 가족여행 숙소 정리 자료(PDF·노션) 판매";return true}
 if(migrateTravel3())store.set('cfg',cfg);
 const curBrand=()=>cfg.brands.find(b=>b.id===cfg.brand)||cfg.brands[0];
-function showBrand(){const b=curBrand();cfg.brand=b.id;$('bname').value=b.name;$('brief').value=b.brief||'';$('regulated').checked=b.reg!==false;
+function showBrand(){const b=curBrand();cfg.brand=b.id;$('bname').value=b.name;$('brief').value=b.brief||'';$('bvoice').value=b.voice||'';$('regulated').checked=b.reg!==false;
   $('brands').innerHTML='<span class="small">브랜드</span>'+cfg.brands.map(x=>`<button class="ghost" data-b="${esc(x.id)}" aria-pressed="${x.id===b.id}">${esc(x.name||'이름 없음')}</button>`).join('');
   $('delBrand').disabled=cfg.brands.length<2}
 $('brands').onclick=e=>{const t=e.target.closest('button');if(!t||busy)return;cfg.brand=t.dataset.b;showBrand();saveCfg();pushCfg()};
@@ -362,7 +368,7 @@ showBrand();
 const syncName=()=>{$('coName').textContent=$('company').value||'AI 마케팅 컴퍼니';$('signText').textContent=$('coName').textContent;document.title=$('coName').textContent+' 회의실'};syncName();
 function saveCfg(){
   cfg.company=$('company').value;cfg.secretary=$('secretary').value;
-  {const b=cfg.brands&&cfg.brands.find(x=>x.id===cfg.brand);if(b){b.name=$('bname').value.trim()||'이름 없음';b.brief=$('brief').value;b.reg=$('regulated').checked}}
+  {const b=cfg.brands&&cfg.brands.find(x=>x.id===cfg.brand);if(b){b.name=$('bname').value.trim()||'이름 없음';b.brief=$('brief').value;b.voice=$('bvoice').value;b.reg=$('regulated').checked}}
   cfg.staff=Object.fromEntries(STAFF.map(s=>[s.id,{on:$('on_'+s.id).checked,model:$('m_'+s.id).value.trim(),budget:parseFloat($('b_'+s.id).value)||0,prov:$('p_'+s.id).value,web:$('w_'+s.id).checked}]));
   store.set('cfg',cfg);
   if($('saveKey').checked){store.set('key',$('key').value.trim());store.set('gkey',$('gkey').value.trim())}else{store.del('key');store.del('gkey')}
@@ -510,7 +516,7 @@ async function chatGemini(model,messages,onText,web){
   return out;
 }
 function callAI(s,model,messages,onText){const web=$('w_'+s.id)?.checked;return prov(s.id)==='gm'?chatGemini(model,messages,onText,web):chat(model,messages,onText,web)}
-function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n당신의 이름은 ${s.name}입니다. 다른 팀장도 이름으로 부릅니다(${STAFF.map(x=>x.name+' '+x.title).join(', ')}).\n${s.role}\n성격: ${s.tone}\n\n회사: ${$('company').value}\n오늘 다루는 브랜드: ${curBrand().name}\n브랜드 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}`}
+function system(s){return `${COMMON}\n${$('regulated').checked?REG:''}\n\n당신의 이름은 ${s.name}입니다. 다른 팀장도 이름으로 부릅니다(${STAFF.map(x=>x.name+' '+x.title).join(', ')}).\n${s.role}\n성격: ${s.tone}\n\n회사: ${$('company').value}\n오늘 다루는 브랜드: ${curBrand().name}\n브랜드 브리프:\n${$('brief').value||'(브리프 없음 — 필요한 전제는 스스로 밝히고 진행)'}${$('bvoice').value.trim()?`\n\n브랜드 말투 예시(리듬과 단어 습관만 참고, 내용은 베끼지 않기):\n${$('bvoice').value.trim()}`:''}${s.id==='editor'||/원고|블로그 글|네이버/.test(current?.topic||'')?'\n\n'+WRITE_RULES+(/네이버/.test(current?.topic||'')?'\n\n'+NAVER_RULES:''):''}`}
 
 async function speak(s,round,total){
   const model=$('m_'+s.id).value.trim();
