@@ -352,7 +352,8 @@ $('staffCfg').innerHTML=STAFF.map(s=>`<div class="staffcfg" id="cfg_${s.id}" tab
 <div class="bud"><label for="p_${s.id}" class="small" style="margin:0">연결</label><select id="p_${s.id}" style="width:auto"><option value="or">OpenRouter</option><option value="gm">Gemini 직접 (구독 크레딧)</option></select></div><div class="check" style="margin-top:6px"><input type="checkbox" id="w_${s.id}"><span class="small">웹 검색 켜기 (출처 달린 자료조사)</span></div>
 <label for="m_${s.id}" class="small" style="margin:8px 0 4px">모델 ID</label><input id="m_${s.id}" list="mlist" placeholder="모델을 고르거나 입력"><div class="bud"><label for="b_${s.id}" class="small" style="margin:0">월 예산 $</label><input id="b_${s.id}" type="number" min="0" step="0.5" placeholder="제한 없음" inputmode="decimal"></div><p class="use" id="use_${s.id}"></p></div>`).join('')+'<datalist id="mlist"></datalist><datalist id="glist"></datalist>';
 $('secretary').innerHTML=STAFF.map(s=>`<option value="${s.id}">${esc(s.name)} ${esc(s.title)} (${esc(s.ai)})</option>`).join('');
-$('secretary').value=cfg.secretary||'strategy';
+if(!cfg.secV2){cfg.secretary='editor';cfg.secV2=true;store.set('cfg',cfg)}
+$('secretary').value=cfg.secretary||'editor';
 STAFF.forEach(s=>{const c=cfg.staff?.[s.id]||{};$('p_'+s.id).value=c.prov||s.prov||'or';$('w_'+s.id).checked=c.web!=null?c.web:!!s.web;
   $('on_'+s.id).checked=c.on!==false;if(c.model&&!($('p_'+s.id).value==='gm'&&c.model.includes('/')))$('m_'+s.id).value=c.model;if(c.budget)$('b_'+s.id).value=c.budget;
   $('m_'+s.id).setAttribute('list',$('p_'+s.id).value==='gm'?'glist':'mlist')});
@@ -534,7 +535,8 @@ function initFb(){
     const ref=db.collection('users').doc(u.uid);
     ref.collection('settings').doc('main').get().then(d=>{const s=d.data();if(!s)return pushCfg();
       const lu=cfg.usage,lb=cfg.brands,lbc=cfg.brand;cfg={...cfg,...s};if(lu&&s.usage&&lu.m===s.usage.m)Object.keys(lu.u).forEach(k=>cfg.usage.u[k]=Math.max(lu.u[k],cfg.usage.u[k]||0));else if(lu&&(!s.usage||lu.m>s.usage.m))cfg.usage=lu;store.set('cfg',cfg);
-      if(s.company)$('company').value=s.company;if(s.secretary)$('secretary').value=s.secretary;
+      if(!s.secV2){cfg.secretary='editor';cfg.secV2=true;setTimeout(pushCfg,0)}
+      if(s.company)$('company').value=s.company;$('secretary').value=cfg.secretary||'editor';
       if(!Array.isArray(s.brands)){cfg.brands=lb;cfg.brand=lbc;cfg.brandsSeeded=true;if(s.brief&&cfg.brands[0]&&!cfg.brands[0].brief)cfg.brands[0].brief=s.brief;pushCfg()}showBrand();
       STAFF.forEach(x=>{const c=s.staff?.[x.id];if(c){$('on_'+x.id).checked=c.on!==false;if(c.model)$('m_'+x.id).value=c.model;$('b_'+x.id).value=c.budget||'';if(c.prov){$('p_'+x.id).value=c.prov;$('m_'+x.id).setAttribute('list',c.prov==='gm'?'glist':'mlist')}if(c.web!=null)$('w_'+x.id).checked=c.web}});syncName();drawUse()}).catch(e=>syncMsg('설정 불러오기 실패: '+e.message));
     // 이 기기에만 있던 기록을 올리기
@@ -545,8 +547,8 @@ function initFb(){
       store.set('hist',merged);drawHist()},e=>syncMsg('기록 동기화 오류: '+e.message));
   });
 }
-function pushCfg(){if(!user||!db)return;const {company,secretary,staff,usage:us,quota,brands,brand,brandsSeeded}=cfg;
-  db.collection('users').doc(user.uid).collection('settings').doc('main').set(JSON.parse(JSON.stringify({company,secretary,staff,usage:us||null,quota:quota||null,brands:brands||null,brand:brand||null,brandsSeeded:!!brandsSeeded}))).catch(()=>{})}
+function pushCfg(){if(!user||!db)return;const {company,secretary,staff,usage:us,quota,brands,brand,brandsSeeded,secV2}=cfg;
+  db.collection('users').doc(user.uid).collection('settings').doc('main').set(JSON.parse(JSON.stringify({company,secretary,staff,usage:us||null,quota:quota||null,brands:brands||null,brand:brand||null,brandsSeeded:!!brandsSeeded,secV2:!!secV2}))).catch(()=>{})}
 function pushMeeting(m){if(!user||!db)return;db.collection('users').doc(user.uid).collection('meetings').doc(String(m.id)).set(JSON.parse(JSON.stringify(m))).catch(e=>syncMsg('저장 실패: '+e.message))}
 $('fbSave').onclick=()=>{const c=parseCfg($('fbcfg').value);if(!c){syncMsg('apiKey와 projectId가 들어간 설정을 붙여넣어 주세요.');return}store.set('fbcfg',c);initFb()};
 $('login').onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>syncMsg('로그인 실패: '+(e.code==='auth/unauthorized-domain'?'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가해 주세요.':e.message)));
