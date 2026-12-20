@@ -50,6 +50,12 @@ label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 @keyframes zz{50%{transform:translateY(-2px)}}
 .bub.rest{background:#eceaf2;color:#5b5466}.bub.rest::after{background:#eceaf2}
 .use{font-size:13px;color:var(--mute);margin-top:4px}
+.ref{border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:12px;background:var(--bg)}
+.ref summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.ref .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ref .row2>input{flex:1;min-width:200px}
+.refchip{display:inline-flex;gap:8px;align-items:center;font-size:13px;background:#e8f3ee;color:#1d5c3f;border-radius:99px;padding:4px 6px 4px 12px;margin-top:8px}
+.refchip button{min-height:28px;padding:2px 10px;font-size:12px}
 .brands{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px;align-items:center}
 .brands button{min-height:38px;padding:6px 14px;font-size:14px}
 .brands button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -178,6 +184,13 @@ aside h2{font-size:20px}
     <label for="topic">오늘의 안건</label>
     <textarea id="topic" rows="3" placeholder="예: 다음 달 리프팅 이벤트 캠페인 컨셉과 인스타 릴스 3편 기획"></textarea>
     <div class="presets" id="presets"></div>
+    <details class="ref" id="refBox">
+      <summary>레퍼런스 릴스 분석 (서연)</summary>
+      <p class="small" style="margin:6px 0 0">참고할 릴스 영상 파일(20MB 이하) 또는 유튜브 쇼츠 주소를 넣으면, 서연이 장면·훅·자막·편집 리듬을 분석해서 회의 자료로 깔아 둬요. Gemini 키가 필요해요.</p>
+      <div class="row2"><input type="file" id="refFile" accept="video/*" aria-label="레퍼런스 영상 파일"></div>
+      <div class="row2"><input id="refUrl" placeholder="또는 유튜브 쇼츠 주소 https://youtube.com/shorts/..." aria-label="유튜브 주소"><button id="refGo">분석 맡기기</button></div>
+      <div id="refState"></div>
+    </details>
     <div class="bar">
       <div class="rounds"><label for="rounds" style="margin:0">토론</label>
         <select id="rounds"><option value="1">1바퀴</option><option value="2" selected>2바퀴</option><option value="3">3바퀴</option></select></div>
@@ -242,7 +255,7 @@ const STAFF=[
  {id:'creative',name:"이하람",quote:"일단 세게 가보죠.",tone:"에너지 넘치고 감각적인 말투. 과감한 아이디어를 먼저 던지고, 반대 의견이 오면 더 나은 안으로 받아칩니다.",title:'크리에이티브 디렉터',ai:'챗GPT',color:'#c1121f',pick:[/^openai\/gpt-\d(\.\d)?$/,/^openai\/gpt-\d(?!.*(mini|nano|image|audio|oss|codex|search))/],fb:'openai/gpt-5',
   role:'역할: 크리에이티브 디렉터. 캠페인 빅아이디어, 컨셉 이름, 헤드카피와 서브카피를 최소 3안씩 내고, 어떤 안을 왜 추천하는지 말합니다.'},
  {id:'social',name:"최유나",quote:"첫 3초에 안 잡히면 끝이에요.",tone:"빠르고 트렌디한 말투. 요즘 릴스·숏폼 문법을 잘 알고, 실제로 찍을 수 있는지를 기준으로 판단합니다.",title:'소셜·콘텐츠 팀장',ai:'뮤즈',color:'#0e7490',pick:[/^meta\/muse-spark-[\d.]+$/,/muse-spark/i],fb:'',
-  role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다.'},
+  role:'역할: 소셜·콘텐츠 팀장. 인스타그램 피드·릴스, 스레드, 메타 광고 소재로 옮기는 실행안을 짭니다. 릴스는 첫 3초 훅, 장면 구성, 자막, CTA까지 구체적으로 씁니다. 레퍼런스 분석이 있으면 그 공식을 우리 브랜드에 맞게 바꿔서 제안합니다.'},
  {id:'editor',name:"정윤슬",quote:"결국 올라가는 건 글이에요.",tone:"차분하고 단정한 말투. 좋은 아이디어는 살리고 군더더기는 덜어내며, 애매한 표현을 그냥 넘기지 않습니다.",title:'콘텐츠 편집장',ai:'클로드',color:'#c2603f',pick:[/^anthropic\/claude-sonnet-[\d.]+$/,/^anthropic\/claude-sonnet/,/^anthropic\/claude/],fb:'anthropic/claude-sonnet-4.5',
   role:'역할: 콘텐츠 편집장. 앞 사람들의 아이디어를 실제로 올릴 수 있는 완성 원고로 바꿉니다(블로그 글 제목·도입부·소제목 구성, 인스타 캡션, 릴스 자막). 브랜드 말투를 지키고, 과장·규정 위반·확인 안 된 사실은 짚어서 고쳐 쓰며, 발언 끝에는 이번 회의에서 바로 쓸 수 있는 결과물 1개를 완성본으로 보여줍니다.'}
 ];
@@ -266,6 +279,7 @@ const PRESETS=[
  ['콘텐츠 캘린더','다음 4주 블로그·인스타 콘텐츠 캘린더를 짜 주세요.'],
  ['경쟁사 분석','주요 경쟁사 3곳의 마케팅을 비교하고 우리가 파고들 틈을 찾아 주세요.'],
  ['브랜드 런칭','이 브랜드의 첫 회의입니다. ① 브랜드 이름 후보 5개와 최종 추천 1개(이유 포함) ② 핵심 타깃 2~3개를 구체적인 사람으로(나이·상황·고민·검색할 말) ③ 채널별 역할과 발행 주기 ④ 수익화 방법과 우선순위 ⑤ 첫 달 콘텐츠 30개 목록을 정해 주세요. 30개 목록은 표로: 번호 | 제목 | 채널 | 형식(릴스·글·카드뉴스) | 타깃 | 수익 연결(어떤 링크) | 발행 주차.'],
+ ['릴스 제작','첨부한 레퍼런스 릴스 분석을 참고해서(구조와 공식만 가져오고, 장면·대사·음악은 베끼지 말고) 이 브랜드의 릴스 1편(15~25초)을 기획해 주세요. 마지막 발언자 윤슬은 완성본으로 정리해 주세요: ① 장면표(번호 | 시작~끝 초 | 화면 설명 | 화면 자막 | 나레이션 | 효과음·음악 느낌) ② 장면별 AI 영상 생성 프롬프트(영어, 9:16 세로, 피사체·동작·카메라 움직임·조명·분위기 포함, 실존 인물·브랜드 로고 금지) ③ 인스타 캡션(첫 줄은 대가성 문구 자리) ④ 해시태그 5개. 레퍼런스가 없으면 이 브랜드에서 잘 될 만한 릴스 구조를 직접 정해서 같은 형식으로 만들어 주세요.'],
  ['월간 콘텐츠 30','다음 달 콘텐츠 30개를 정해 주세요. 표로: 번호 | 제목 | 채널 | 형식 | 타깃 | 수익 연결 | 발행 주차. 계절 이슈와 검색량이 오를 주제를 우선으로.']
 ];
 
@@ -439,6 +453,38 @@ async function chat(model,messages,onText,web){
         if(j.usage?.cost)out.cost=j.usage.cost;}catch(e){}}}
   return out;
 }
+// 레퍼런스 릴스 분석 (Gemini 직접)
+let refText='',refName='';
+const REF_PROMPT=`당신은 숏폼(릴스·쇼츠) 분석가입니다. 이 영상을 한국어로 분석해 주세요. 영상에 없는 내용은 지어내지 마세요.
+## 한 줄 요약 (무슨 영상이고 왜 볼 만한가)
+## 장면표 (표: 번호 | 시작~끝 초 | 화면(피사체·구도·카메라 움직임) | 화면 자막(글자 그대로) | 음성·나레이션 | 효과음·음악 느낌)
+## 첫 3초 훅 (무엇으로 멈추게 하는가)
+## 편집 리듬 (총 길이, 컷 수, 평균 컷 길이, 전환 방식)
+## 자막 스타일 (위치, 크기, 색, 강조 방식, 한 화면 글자 수)
+## 구성 공식 (예: 문제 제기 → 해결 3단계 → 결과 → CTA)
+## 반응이 좋은 이유 가설 3~5개
+## 우리 브랜드가 가져올 것 / 버릴 것`;
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+function drawRef(){const el=$('refState');if(!refText){el.innerHTML='';return}
+  el.innerHTML=`<span class="refchip">레퍼런스 분석 첨부됨: ${esc(refName)} <button class="ghost" id="refShow">보기</button><button class="ghost" id="refDel">빼기</button></span>`;
+  $('refDel').onclick=()=>{refText='';refName='';drawRef()};
+  $('refShow').onclick=()=>{$('logWrap').hidden=false;const m=document.createElement('div');m.className='minutes';m.innerHTML=`<h3>레퍼런스 분석</h3><p class="small">${esc(refName)}</p><div class="body">${md(refText)}</div>`;$('log').appendChild(m);m.scrollIntoView({behavior:'smooth'})}}
+$('refGo').onclick=async()=>{
+  const k=$('gkey').value.trim();if(!k){$('refState').innerHTML='<span class="err">설정에서 Gemini API 키를 먼저 넣어 주세요.</span>';return}
+  const f=$('refFile').files[0],u=$('refUrl').value.trim();
+  if(!f&&!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(u)){$('refState').innerHTML='<span class="err">영상 파일을 고르거나 유튜브 주소를 넣어 주세요. (인스타 링크는 분석이 안 돼서 파일로 저장해 올려 주세요)</span>';return}
+  if(f&&f.size>19.5*1024*1024){$('refState').innerHTML='<span class="err">20MB 이하 영상만 올릴 수 있어요. 휴대폰에서 화질을 낮춰 저장하거나 앞부분만 잘라서 올려 주세요.</span>';return}
+  const part=f?{inline_data:{mime_type:f.type||'video/mp4',data:await b64(f)}}:{file_data:{file_uri:u}};
+  const model=prov('research')==='gm'&&$('m_research').value.trim()?$('m_research').value.trim():(gModels.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort((a,b)=>gVer(b)-gVer(a))[0]||'gemini-flash-latest');
+  $('refGo').disabled=true;hush();setState('research','talk');say('research','레퍼런스 보는 중이에요…');$('refState').innerHTML='<span class="small">서연이 영상을 보고 있어요. 30초~1분 정도 걸려요.</span>';
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//,''))}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},
+      body:JSON.stringify({contents:[{role:'user',parts:[part,{text:REF_PROMPT}]}]})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    const t=(j.candidates?.[0]?.content?.parts||[]).filter(x=>x.text&&!x.thought).map(x=>x.text).join('');if(!t)throw new Error('분석 결과가 비어 있어요');
+    refText=t;refName=f?f.name:u;say('research','레퍼런스 분석 끝났어요! 회의 때 자료로 깔아 둘게요.',3500);drawRef();
+  }catch(e){$('refState').innerHTML=`<span class="err">분석 실패: ${esc(e.message)}</span>`;say('research','')}
+  finally{$('refGo').disabled=false;setState(null)}};
+
 async function chatGemini(model,messages,onText,web){
   const k=$('gkey').value.trim();if(!k)throw new Error('Gemini API 키가 없어요. 설정에서 넣어 주세요.');
   const sys=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n');
@@ -491,6 +537,7 @@ $('start').onclick=async()=>{
   log=[];minutes='';spent=0;current={id:Date.now(),date:new Date().toLocaleString('ko-KR'),topic:$('topic').value.trim(),brand:curBrand().name};
   $('log').innerHTML='';$('logWrap').hidden=false;$('ceoBox').hidden=true;showMeta();hush();
   const e={who:'ceo',text:`오늘 안건: ${current.topic}`};log.push(e);bubble(e);
+  if(refText){const r={who:'research',text:`### 레퍼런스 릴스 분석 (${refName})\n\n${refText}`};log.push(r);bubble(r);current.ref=refName}
   ctrl=new AbortController();setBusy(true);
   await rounds(+$('rounds').value,1);
   setBusy(false);$('ceoBox').hidden=false;saveHist();
