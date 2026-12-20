@@ -537,7 +537,7 @@ async function speak(s,round,total){
       t=>{e.text=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;v.draw();say(s.id,t)})});
     e.text=o.text||'(응답 없음)';e.sources=o.sources;spent+=o.cost;addUse(s.id,o.cost);
   }catch(err){if(err.name==='AbortError')e.text+=(e.text?'\n\n':'')+'_(회의 중단)_';else{e.text=`오류: ${err.message}`;v.b.classList.add('err');if(err.status===429&&prov(s.id)==='gm'){cfg.quota={...(cfg.quota||{}),[s.id]:today()};store.set('cfg',cfg);pushCfg();e.text+=`\n\n${s.name}은 오늘 쓸 수 있는 양을 다 써서 오늘은 쉬어요. 내일 자동으로 다시 일해요.`}if(/^402/.test(err.message)){credit0=true;e.text+='\n\nOpenRouter 크레딧이 바닥나서 회의를 멈췄어요. openrouter.ai에서 충전하면 다시 일할 수 있어요.'}}}
-  v.b.classList.remove('typing');v.draw();showMeta();v.b.closest('.msg').classList.remove('talk');say(s.id,'');setState(null);
+  v.b.classList.remove('typing');v.draw();showMeta();v.b.closest('.msg').classList.remove('talk');say(s.id,'');setState(null);try{saveHist()}catch(_){}
 }
 async function rounds(n,startAt){
   const on=STAFF.filter(s=>$('on_'+s.id).checked);
@@ -623,6 +623,7 @@ $('logout').onclick=()=>firebase.auth().signOut();
 document.querySelector('aside').addEventListener('change',e=>{if(!e.target.closest('#fbSetup'))pushCfg()});
 
 // history
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 function saveHist(){if(!current)return;const m={...current,log,minutes,spent};const h=store.get('hist',[]).filter(x=>x.id!==current.id);h.unshift(m);store.set('hist',h.slice(0,50));drawHist();pushMeeting(m)}
 function drawHist(){const h=store.get('hist',[]);$('history').innerHTML=h.length?h.map((x,i)=>`<button class="ghost" data-i="${i}">${x.brand?`<span class="btag">${esc(x.brand)}</span>`:''}${esc(x.topic.slice(0,34))}<br><span class="small">${esc(x.date)}</span></button>`).join(''):'<p class="small">아직 없어요.</p>'}
 $('history').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=store.get('hist',[])[b.dataset.i];if(!x)return;
